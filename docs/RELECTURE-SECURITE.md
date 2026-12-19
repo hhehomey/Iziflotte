@@ -45,3 +45,10 @@
 - **Justificatif** : photo compressée dans le téléphone, rangée dans le dossier privé de l'utilisateur ; chemin construit côté serveur ; contrainte « dossier du propriétaire » dans la base ; ancienne photo supprimée au remplacement ; photo envoyée supprimée si l'enregistrement échoue.
 - **Doublons** : `cle_client` créée dans le navigateur, unique par compte (index partiel) : un double envoi n'enregistre qu'une dépense. Prépare la saisie hors ligne (tranche 4b).
 - **Tests** : 6 tests de base (dépense libre, refus des valeurs invalides, doublon, dépense figée, justificatif, isolation) et 6 tests de calcul (périodes, total, coût au kilomètre sans chiffre inventé).
+
+## Tranche 4b — dépenses sans réseau (19 décembre 2026)
+- **Service worker** (`public/sw.js`, version = commit du déploiement) : ne garde que la page `/hors-ligne/depense` (sans aucune donnée serveur), le logo, les icônes et les fichiers `/_next/static/`. Les pages de l'application (données privées) ne sont **jamais** gardées : réseau d'abord, page hors ligne seulement si le réseau échoue.
+- **Dans le téléphone** : la liste des véhicules actifs (id, nom, immatriculation) en `localStorage`, rattachée à l'utilisateur ; les dépenses en attente (et la photo du reçu compressée) dans IndexedDB. Seules les dépenses du même utilisateur sont envoyées.
+- **`/api/depenses-hors-ligne`** : vérifie la session (401 sinon, jamais de redirection), revalide toute la saisie, s'appuie sur la RLS (un véhicule d'un autre compte est refusé) et sur `cle_client` (une dépense renvoyée est reconnue et non doublée).
+- **À faire avant le pilote** : vider la liste des véhicules gardée dans le téléphone à la déconnexion.
+- **Vérification** : `scripts/verifier-hors-ligne.mjs` (Chromium) : coupure du serveur, ouverture de la page hors ligne, dépense gardée, retour du réseau, envoi automatique unique.

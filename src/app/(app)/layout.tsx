@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { HorsLigneApp } from "@/components/hors-ligne-app";
 import { Logo } from "@/components/logo";
 import { NavigationBas, NavigationLaterale } from "@/components/navigation";
 import { creerClientServeur } from "@/lib/supabase/server";
@@ -13,6 +14,11 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/connexion");
+  const { data: vehicules } = await supabase
+    .from("vehicules")
+    .select("id, nom, immatriculation")
+    .is("archive_le", null)
+    .order("nom");
 
   return (
     <div className="md:flex">
@@ -40,7 +46,10 @@ export default async function MiseEnPageApp({ children }: { children: React.Reac
             </button>
           </form>
         </header>
-        <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:px-8 md:pb-10">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 pb-28 pt-6 md:px-8 md:pb-10">
+          <HorsLigneApp utilisateur={user.id} vehicules={vehicules ?? []} />
+          {children}
+        </main>
       </div>
 
       <NavigationBas />

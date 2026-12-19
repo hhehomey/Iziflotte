@@ -31,7 +31,7 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 ## Tranche 3 — Fiche véhicule (faite le 19 décembre 2026)
 - Une page : échéances et statuts, dernier et prochain entretien, coût cumulé, historique des renouvellements, documents.
 
-## Tranche 4 — Dépenses (4a saisie, reçu et coûts : faite le 19 décembre 2026 ; 4b hors ligne : à faire)
+## Tranche 4 — Dépenses (4a saisie, reçu et coûts ; 4b hors ligne : faites le 19 décembre 2026)
 - Saisie : date, libellé, montant FCFA, catégorie (carburant, entretien, réparation, assurance, taxes, autre), véhicule, kilométrage, photo du justificatif (compressée avant envoi).
 - Saisie hors ligne (mécanisme d'IziChantier : page statique, IndexedDB, envoi au retour du réseau sans doublon).
 - Coût total par véhicule sur une période ; coût moyen au kilomètre quand le kilométrage le permet.

@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { configSupabase } from "@/lib/supabase/config";
 
 // Pages accessibles sans être connecté.
-const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/"];
+// /hors-ligne : page sans donnée serveur ; /api : chaque route vérifie elle-même la connexion (réponse 401, pas de redirection).
+const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/", "/hors-ligne/", "/api/"];
 
 function pageConfiguration(probleme: string) {
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IziFlotte : configuration incomplète</title><body style="font-family:system-ui,sans-serif;background:#F6F5F3;color:#12123A;padding:24px;max-width:560px;margin:auto"><h1 style="font-size:22px">IziFlotte n'est pas encore configuré</h1><p>${probleme}</p><p>Dans Vercel : Settings &gt; Environment Variables, vérifiez NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY et NEXT_PUBLIC_SITE_URL, puis redéployez.</p></body></html>`;
@@ -62,6 +63,6 @@ export const config = {
   runtime: "nodejs",
   // Tout sauf les fichiers statiques, les icônes et le manifeste.
   matcher: [
-    "/((?!_next/static|_next/image|icons/|icon\\.svg|apple-icon\\.png|manifest\\.webmanifest|opengraph-image|logo|.*\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|icons/|icon\\.svg|apple-icon\\.png|manifest\\.webmanifest|sw\\.js|opengraph-image|logo|.*\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)",
   ],
 };
