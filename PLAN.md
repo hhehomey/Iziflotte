@@ -13,14 +13,14 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Sécurité : RLS sur toutes les tables, test d'isolation entre deux comptes, `docs/RELECTURE-SECURITE.md` créé.
 - **Terminé quand** : un nouvel utilisateur crée son compte depuis son téléphone et ne voit qu'un espace vide à son nom.
 
-## Tranche 1 — Véhicules (faite le 19 décembre 2026, à tester sur Supabase)
+## Tranche 1 — Véhicules (faite et validée en ligne le 19 décembre 2026)
 - Créer, modifier, archiver un véhicule (nom, immatriculation, marque, modèle, année, carburant, statut).
 - Relevés de kilométrage datés.
 - Un véhicule avec échéances ou dépenses ne se supprime pas, il s'archive.
 - Palier gratuit : 1 véhicule actif, limite appliquée **dans la base** (pas seulement à l'écran).
 - **Tests** : limite du palier, archivage, isolation.
 
-## Tranche 2 — Échéances
+## Tranche 2 — Échéances (faite le 19 décembre 2026, à tester en ligne)
 - Types par pays, valeurs par défaut du Bénin (assurance, taxes, visite technique, entretien, autre).
 - Échéance : type, date limite, montant prévu en FCFA (entier, facultatif), référence, document joint.
 - Statuts calculés : à jour, à venir (fenêtre d'alerte), en retard. Toujours écrits en toutes lettres.

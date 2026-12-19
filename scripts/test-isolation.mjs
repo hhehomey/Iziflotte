@@ -14,6 +14,8 @@ const TABLES = {
   comptes: { proprietaire: "id", modification: { pays: "BJ" } },
   vehicules: { proprietaire: "proprietaire", modification: { nom: "test isolation" } },
   releves_km: { proprietaire: "proprietaire", modification: { kilometrage: 1 } },
+  echeances: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
+  depenses: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
 };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

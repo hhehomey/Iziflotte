@@ -22,3 +22,11 @@
 - **Limite gratuite** (1 véhicule actif) : déclencheur `security definer` à `search_path` vide, verrou par compte contre les ajouts simultanés, appliqué à l'ajout et au désarchivage.
 - **Vue** `vehicules_kilometrage` en `security_invoker` : elle respecte la RLS de l'appelant.
 - **Tests** : `tests/base/` rejoue toutes les migrations sur un Postgres embarqué qui imite Supabase (rôles, `auth.uid()`) et vérifie isolation, limite, formule et propriétaire (12 tests). `npm run test:isolation` couvre aussi les nouvelles tables sur le vrai projet.
+
+## Tranche 2 — échéances (19 décembre 2026)
+- **Tables** `echeances` et `depenses` : RLS activée ; ajout et modification seulement sur ses propres véhicules (vérifié dans la politique) ; propriétaire et date de création immuables (déclencheurs).
+- **Historique protégé** : une échéance clôturée ne peut plus être modifiée ni supprimée (politiques limitées à `statut = 'ouverte'`). Le client n'a le droit d'écrire que les champs de saisie (droits par colonne) : `statut`, `cloturee_le`, `montant_paye`, `depense_id`, `suivante_id` lui sont interdits.
+- **`renouveler_echeance()`** : `security definer`, `search_path` vide. Elle ne lit l'échéance qu'avec `proprietaire = auth.uid()` et verrouille la ligne (`for update`) : pas de double clôture, donc pas de double dépense. Toutes les lignes créées (dépense, échéance suivante) reçoivent `auth.uid()` comme propriétaire. Refuse les visiteurs non connectés, les montants négatifs et les paiements datés dans le futur. Droit d'exécution retiré à `public` et `anon`.
+- **`types_echeance`** : lecture seule pour les comptes ; aucune écriture possible depuis l'application.
+- **Suppression d'un véhicule** : impossible dès qu'il a une échéance ou une dépense (`on delete restrict`).
+- **Tests** : 18 tests de base sur les échéances (renouvellement, fins de mois, double clôture, historique, isolation entre comptes et visiteur anonyme), en plus des 13 sur les véhicules.

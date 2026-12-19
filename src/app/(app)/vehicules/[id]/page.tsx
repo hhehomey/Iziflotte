@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BoutonAction } from "@/components/bouton-action";
 import { FormulaireReleve } from "@/components/formulaire-releve";
+import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance";
 import { StatutVehicule } from "@/components/statut-vehicule";
+import { formaterFCFA } from "@/lib/argent";
+import { aujourdhuiBenin, formaterDate } from "@/lib/dates";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { CARBURANTS, formaterKilometrage, type Carburant, type Statut } from "@/lib/vehicules";
 import {
@@ -27,23 +30,25 @@ type Vehicule = {
 
 type Releve = { id: string; kilometrage: number; releve_le: string };
 
-const formatDate = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-
-// Date du jour au Bénin (UTC+1), pour pré-remplir les relevés.
-function aujourdhuiBenin() {
-  return new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
-}
+type EcheanceCloturee = { id: string; libelle: string; cloturee_le: string; montant_paye: number | null };
 
 export async function generateMetadata() {
   return { title: "Fiche véhicule" };
 }
 
-export default async function FicheVehicule({ params }: { params: Promise<{ id: string }> }) {
+export default async function FicheVehicule({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ renouvele?: string; ajout?: string }>;
+}) {
   const { id } = await params;
+  const { renouvele, ajout } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await creerClientServeur();
-  const [{ data: v }, { data: releves }] = await Promise.all([
+  const [{ data: v }, { data: releves }, { data: ouvertes }, { data: historique }, { data: depenses }] = await Promise.all([
     supabase
       .from("vehicules")
       .select("id, nom, immatriculation, marque, modele, annee, carburant, statut, archive_le")
@@ -57,7 +62,25 @@ export default async function FicheVehicule({ params }: { params: Promise<{ id: 
       .order("cree_le", { ascending: false })
       .limit(10)
       .returns<Releve[]>(),
+    supabase
+      .from("echeances")
+      .select("id, libelle, date_limite, montant_prevu")
+      .eq("vehicule_id", id)
+      .eq("statut", "ouverte")
+      .order("date_limite")
+      .returns<EcheanceOuverte[]>(),
+    supabase
+      .from("echeances")
+      .select("id, libelle, cloturee_le, montant_paye")
+      .eq("vehicule_id", id)
+      .eq("statut", "cloturee")
+      .order("cloturee_le", { ascending: false })
+      .limit(20)
+      .returns<EcheanceCloturee[]>(),
+    supabase.from("depenses").select("montant").eq("vehicule_id", id).returns<{ montant: number }[]>(),
   ]);
+  const aujourdhui = aujourdhuiBenin();
+  const coutTotal = (depenses ?? []).reduce((somme, d) => somme + d.montant, 0);
   if (!v) notFound();
 
   const dernier = releves?.[0];
@@ -80,7 +103,7 @@ export default async function FicheVehicule({ params }: { params: Promise<{ id: 
           <p className="text-sm font-semibold text-gris">Kilométrage</p>
           <p className="mt-1 text-3xl font-extrabold">{dernier ? formaterKilometrage(dernier.kilometrage) : "—"}</p>
           <p className="text-sm text-gris">
-            {dernier ? `Relevé le ${formatDate.format(new Date(dernier.releve_le))}` : "Aucun relevé pour l'instant"}
+            {dernier ? `Relevé le ${formaterDate(dernier.releve_le)}` : "Aucun relevé pour l'instant"}
           </p>
         </div>
         <div className="carte space-y-1">
@@ -97,9 +120,56 @@ export default async function FicheVehicule({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
-      <section className="carte space-y-4">
-        <h2 className="text-xl font-bold">Échéances</h2>
-        <p className="text-gris">Assurance, visite technique, taxes et vidange arrivent à la prochaine étape.</p>
+      {renouvele && (
+        <p role="status" className="rounded-2xl bg-statut-okFond p-3 font-semibold text-statut-ok">
+          Paiement enregistré : la dépense est ajoutée et l&apos;échéance suivante est créée.
+        </p>
+      )}
+      {ajout && (
+        <p role="status" className="rounded-2xl bg-statut-okFond p-3 font-semibold text-statut-ok">Échéance ajoutée.</p>
+      )}
+
+      <section className="carte space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Échéances</h2>
+          {!archive && (
+            <Link href={`/echeances/nouvelle?vehicule=${v.id}`} className="bouton-secondaire">Ajouter une échéance</Link>
+          )}
+        </div>
+        {ouvertes && ouvertes.length > 0 ? (
+          <div className="divide-y divide-bordure">
+            {ouvertes.map((e) => (
+              <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} />
+            ))}
+          </div>
+        ) : (
+          <p className="text-gris">Aucune échéance. Ajoutez l&apos;assurance, la TVM et la visite technique de ce véhicule.</p>
+        )}
+      </section>
+
+      <section className="carte space-y-3">
+        <h2 className="text-xl font-bold">Dépenses et historique</h2>
+        <p>
+          <span className="text-sm font-semibold text-gris">Coût total enregistré : </span>
+          <span className="text-xl font-extrabold">{formaterFCFA(coutTotal)}</span>
+        </p>
+        {historique && historique.length > 0 ? (
+          <ul className="divide-y divide-bordure">
+            {historique.map((h) => (
+              <li key={h.id}>
+                <Link href={`/echeances/${h.id}`} className="flex items-center justify-between gap-3 py-2 hover:bg-fond/60">
+                  <span>
+                    <span className="font-semibold">{h.libelle}</span>
+                    <span className="text-gris"> · payée le {formaterDate(h.cloturee_le)}</span>
+                  </span>
+                  <span className="text-sm font-semibold">{h.montant_paye ? formaterFCFA(h.montant_paye) : "—"}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-gris">Les échéances payées apparaîtront ici (assurances, TVM et visites précédentes).</p>
+        )}
       </section>
 
       {!archive && (
@@ -114,7 +184,7 @@ export default async function FicheVehicule({ params }: { params: Promise<{ id: 
                   <li key={r.id} className="flex items-center justify-between gap-3 py-2">
                     <span>
                       <span className="font-semibold">{formaterKilometrage(r.kilometrage)}</span>
-                      <span className="text-gris"> · {formatDate.format(new Date(r.releve_le))}</span>
+                      <span className="text-gris"> · {formaterDate(r.releve_le)}</span>
                     </span>
                     <form action={supprimerReleve.bind(null, v.id, r.id)}>
                       <button type="submit" className="text-sm font-semibold text-statut-retard" aria-label={`Supprimer le relevé de ${formaterKilometrage(r.kilometrage)}`}>
