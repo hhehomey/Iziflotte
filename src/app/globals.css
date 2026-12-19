@@ -2,20 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #f6f5f3;
+  color: #12123a;
+}
+
+@layer components {
+  .carte {
+    @apply rounded-carte bg-white p-5 shadow-carte;
+  }
+  .champ {
+    @apply w-full rounded-2xl border border-bordure bg-white px-4 py-3 text-base text-encre outline-none focus:border-orange-600 focus:ring-2 focus:ring-orange-200;
+  }
+  .etiquette {
+    @apply mb-1 block text-sm font-semibold text-encre;
+  }
+  .bouton {
+    @apply inline-flex min-h-[48px] w-full items-center justify-center rounded-2xl bg-orange-700 px-5 text-base font-bold text-white transition hover:bg-orange-800 disabled:opacity-60;
+  }
+  .bouton-secondaire {
+    @apply inline-flex min-h-[48px] items-center justify-center rounded-2xl border border-bordure bg-white px-5 text-base font-semibold text-encre hover:bg-orange-50;
+  }
+  .lien {
+    @apply font-semibold text-orange-700 underline-offset-4 hover:underline;
+  }
 }

@@ -1,0 +1,28 @@
+# Mise en route d'IziFlotte
+
+Tout se fait dans un navigateur, y compris sur téléphone.
+
+## 1. Supabase (base de données et comptes)
+1. supabase.com > New project : nom `iziflotte`, région **eu-west-3 (Paris)** ou la plus proche, mot de passe de base fort (à garder dans un gestionnaire de mots de passe).
+2. SQL Editor : coller et exécuter `supabase/migrations/0001_socle.sql`.
+3. Authentication > Sign In / Providers > Email : « Confirm email » activé. Mot de passe : 8 caractères minimum.
+4. Authentication > URL Configuration :
+   - Site URL : `https://app.iziflotte.com`
+   - Redirect URLs : `https://app.iziflotte.com/**` et `http://localhost:3000/**`
+5. Authentication > Emails > Templates (en français) :
+   - **Confirm signup** : lien `{{ .SiteURL }}/auth/confirmer?token_hash={{ .TokenHash }}&type=email`
+   - **Reset password** : lien `{{ .SiteURL }}/auth/confirmer?token_hash={{ .TokenHash }}&type=recovery`
+6. Project Settings > API : copier `Project URL` et la clé `anon public`. **Ne jamais copier la clé `service_role` dans l'application ni dans une conversation.**
+
+## 2. Vercel (hébergement)
+1. vercel.com > Add New > Project > importer le dépôt GitHub `iziflotte`.
+2. Environment Variables : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL=https://app.iziflotte.com`.
+3. Deploy.
+4. Settings > Domains : ajouter `app.iziflotte.com`. Vercel indique un enregistrement CNAME.
+
+## 3. Hostinger (DNS)
+1. Domaines > iziflotte.com > DNS : ajouter le CNAME `app` donné par Vercel.
+2. E-mails (`ne-pas-repondre@iziflotte.com`) : à configurer à la tranche 6 (alertes), avec SPF et DKIM, puis brancher l'envoi SMTP dans Supabase > Authentication > SMTP Settings pour que les e-mails de confirmation partent de cette adresse.
+
+## 4. Test d'isolation
+Créer deux comptes de test confirmés, renseigner `.env.local` (voir `.env.example`), puis `npm run test:isolation`.
