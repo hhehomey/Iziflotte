@@ -27,8 +27,9 @@ Tout se fait dans un navigateur, y compris sur téléphone.
 ## 4. Test d'isolation
 Créer deux comptes de test confirmés, renseigner `.env.local` (voir `.env.example`), puis `npm run test:isolation`.
 
-## 5. Donner la formule pilote à un gérant
-La formule gratuite limite à 1 véhicule actif. Pour un gérant du pilote (sans limite), dans SQL Editor :
+## 5. Formules
+Pendant le pilote, tous les comptes sont en formule `pilote` (sans limite), depuis `0003_pilote_sans_limite.sql`.
+Après le pilote, la formule `gratuit` (1 véhicule actif) redeviendra la formule par défaut. Pour donner alors la formule pilote à un gérant, dans SQL Editor :
 
 ```sql
 update public.comptes set formule = 'pilote'

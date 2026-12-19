@@ -16,12 +16,13 @@ beforeEach(async () => {
 });
 
 describe("comptes", () => {
-  it("un compte est créé à l'inscription, en formule gratuite", async () => {
+  it("pendant le pilote, un compte est créé à l'inscription en formule pilote", async () => {
     const r = await enTantQue(db, A, "select formule, pays from public.comptes");
-    expect(r.rows).toEqual([{ formule: "gratuit", pays: "BJ" }]);
+    expect(r.rows).toEqual([{ formule: "pilote", pays: "BJ" }]);
   });
 
   it("le gestionnaire ne peut pas changer sa formule lui-même", async () => {
+    await db.query("update public.comptes set formule = 'gratuit' where id = $1", [A]);
     await expect(enTantQue(db, A, "update public.comptes set formule = 'pilote'")).rejects.toThrow();
     await enTantQue(db, A, "update public.comptes set pays = 'TG'");
     const r = await enTantQue(db, A, "select formule, pays from public.comptes");
@@ -30,6 +31,11 @@ describe("comptes", () => {
 });
 
 describe("formule gratuite : 1 véhicule actif", () => {
+  // Formule réactivée après le pilote : on la teste explicitement.
+  beforeEach(async () => {
+    await db.query("update public.comptes set formule = 'gratuit'");
+  });
+
   it("refuse un deuxième véhicule actif", async () => {
     await enTantQue(db, A, AJOUT, ["Hilux", "AB 1234 RB"]);
     await expect(enTantQue(db, A, AJOUT, ["Corolla", "CD 5678 RB"])).rejects.toThrow(/limite_formule_gratuite/);
@@ -59,7 +65,6 @@ describe("formule gratuite : 1 véhicule actif", () => {
 
 describe("véhicules : règles", () => {
   it("refuse deux véhicules actifs avec la même immatriculation", async () => {
-    await db.query("update public.comptes set formule = 'pilote' where id = $1", [A]);
     await enTantQue(db, A, AJOUT, ["Hilux", "AB 1234 RB"]);
     await expect(enTantQue(db, A, AJOUT, ["Doublon", "AB-1234-RB"])).rejects.toThrow();
   });
@@ -112,5 +117,13 @@ describe("kilométrage", () => {
     await enTantQue(db, A, "insert into public.releves_km (vehicule_id, kilometrage, releve_le) values ($1, 125000, '2026-12-01')", [id]);
     const k = await enTantQue(db, A, "select kilometrage from public.vehicules_kilometrage where vehicule_id = $1", [id]);
     expect(k.rows).toEqual([{ kilometrage: 125000 }]);
+  });
+});
+
+describe("pilote", () => {
+  it("pendant le pilote, un compte ajoute plusieurs véhicules sans limite", async () => {
+    for (let i = 1; i <= 3; i++) await enTantQue(db, A, AJOUT, [`Véhicule ${i}`, `AB ${2000 + i} RB`]);
+    const r = await enTantQue(db, A, "select count(*)::int as n from public.vehicules");
+    expect(r.rows[0]).toEqual({ n: 3 });
   });
 });

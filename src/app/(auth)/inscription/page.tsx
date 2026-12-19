@@ -9,7 +9,7 @@ export default function PageInscription() {
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">Créer un compte</h1>
-        <p className="mt-1 text-gris">Gratuit pour un véhicule. Aucune carte bancaire demandée.</p>
+        <p className="mt-1 text-gris">Gratuit pendant le pilote, quel que soit le nombre de véhicules. Aucune carte bancaire demandée.</p>
       </div>
       <Formulaire
         action={sInscrire}

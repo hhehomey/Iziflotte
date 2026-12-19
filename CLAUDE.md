@@ -75,7 +75,7 @@ Même famille qu'IziChantier : police Plus Jakarta Sans, cartes blanches à coin
 Abonnement mensuel **par véhicule** en FCFA, tarif dégressif pour les PME, palier gratuit pour 1 véhicule. Paiement par mobile money (MTN, Moov) et carte bancaire. Annuaire de garages et d'assureurs partenaires (commissions) à étudier plus tard.
 
 ## Conventions de travail
-- Avancer par **petites tranches livrables**, chacune testée avant la suivante (voir PLAN.md, à créer).
+- Avancer par **petites tranches livrables**, chacune testée avant la suivante (voir PLAN.md).
 - **Tests automatiques obligatoires** sur les calculs d'argent (coût total, coût par kilomètre, prévision de trésorerie, export CSV) et sur la logique des alertes (calcul des dates, périodicité, non-doublon, kilométrage).
 - Toute décision produit non couverte ici : poser la question plutôt que deviner.
 
@@ -87,4 +87,4 @@ Abonnement mensuel **par véhicule** en FCFA, tarif dégressif pour les PME, pal
 - Cible : **UEMOA, Bénin d'abord** (la France n'est pas visée au lancement).
 - Motos-taxis : **V2**, après le pilote.
 - Alertes : **e-mail seul** au lancement, WhatsApp dès validation des modèles par Meta.
-- Palier gratuit : **1 véhicule**.
+- Palier gratuit : **1 véhicule**, mais **pendant le pilote, aucun compte n'est limité** (formule `pilote` attribuée par défaut, migration `0003`). La limite d'1 véhicule (formule `gratuit`) est déjà codée dans la base et sera réactivée après le pilote par une nouvelle migration.
