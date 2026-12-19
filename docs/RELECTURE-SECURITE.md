@@ -14,3 +14,11 @@
 - [ ] `npm run test:isolation` vert.
 - [ ] Confirmation d'e-mail activée, modèles d'e-mail pointant vers `/auth/confirmer`.
 - [ ] URL de redirection limitées à `app.iziflotte.com` et `localhost`.
+
+## Tranche 1 — véhicules (19 décembre 2026)
+- **Tables** `vehicules` et `releves_km` : RLS activée, lecture, ajout, modification et suppression limitées au propriétaire. Un relevé ne peut être ajouté que sur un véhicule dont on est propriétaire (vérifié dans la politique, pas seulement par la colonne `proprietaire`).
+- **Propriétaire immuable** : un déclencheur remet `proprietaire` et `cree_le` à leur valeur d'origine à chaque modification.
+- **Formule** : colonne `comptes.formule` (`gratuit` ou `pilote`). Le gestionnaire ne peut modifier que `pays` et `delais_alerte` (droits par colonne) : il ne peut pas s'attribuer la formule pilote.
+- **Limite gratuite** (1 véhicule actif) : déclencheur `security definer` à `search_path` vide, verrou par compte contre les ajouts simultanés, appliqué à l'ajout et au désarchivage.
+- **Vue** `vehicules_kilometrage` en `security_invoker` : elle respecte la RLS de l'appelant.
+- **Tests** : `tests/base/` rejoue toutes les migrations sur un Postgres embarqué qui imite Supabase (rôles, `auth.uid()`) et vérifie isolation, limite, formule et propriétaire (12 tests). `npm run test:isolation` couvre aussi les nouvelles tables sur le vrai projet.

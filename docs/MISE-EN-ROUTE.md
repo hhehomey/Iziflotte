@@ -4,7 +4,7 @@ Tout se fait dans un navigateur, y compris sur téléphone.
 
 ## 1. Supabase (base de données et comptes)
 1. supabase.com > New project : nom `iziflotte`, région **eu-west-3 (Paris)** ou la plus proche, mot de passe de base fort (à garder dans un gestionnaire de mots de passe).
-2. SQL Editor : coller et exécuter `supabase/migrations/0001_socle.sql`.
+2. SQL Editor : coller et exécuter, **dans l'ordre**, chaque fichier de `supabase/migrations/` (`0001_socle.sql`, puis `0002_vehicules.sql`, etc.). Chaque fichier ne s'exécute qu'une seule fois.
 3. Authentication > Sign In / Providers > Email : « Confirm email » activé. Mot de passe : 8 caractères minimum.
 4. Authentication > URL Configuration :
    - Site URL : `https://app.iziflotte.com`
@@ -26,3 +26,11 @@ Tout se fait dans un navigateur, y compris sur téléphone.
 
 ## 4. Test d'isolation
 Créer deux comptes de test confirmés, renseigner `.env.local` (voir `.env.example`), puis `npm run test:isolation`.
+
+## 5. Donner la formule pilote à un gérant
+La formule gratuite limite à 1 véhicule actif. Pour un gérant du pilote (sans limite), dans SQL Editor :
+
+```sql
+update public.comptes set formule = 'pilote'
+where id = (select id from auth.users where email = 'adresse@du-gerant.com');
+```

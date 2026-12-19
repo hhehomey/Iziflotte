@@ -4,7 +4,7 @@ Règle (comme IziChantier) : **une tranche à la fois**, livrable et testée ava
 
 Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la question.
 
-## Tranche 0 — Socle
+## Tranche 0 — Socle (faite le 19 décembre 2026)
 - Projet Next.js (App Router) en PWA, Supabase (base, Auth, Storage), Vercel, dépôt GitHub.
 - Domaine : app.iziflotte.com (DNS chez Hostinger), e-mails depuis `ne-pas-repondre@iziflotte.com` avec SPF et DKIM.
 - Charte : Plus Jakarta Sans, couleurs et logo IziFlotte, favicon, icônes, image de partage, manifeste PWA.
@@ -13,7 +13,7 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Sécurité : RLS sur toutes les tables, test d'isolation entre deux comptes, `docs/RELECTURE-SECURITE.md` créé.
 - **Terminé quand** : un nouvel utilisateur crée son compte depuis son téléphone et ne voit qu'un espace vide à son nom.
 
-## Tranche 1 — Véhicules
+## Tranche 1 — Véhicules (faite le 19 décembre 2026, à tester sur Supabase)
 - Créer, modifier, archiver un véhicule (nom, immatriculation, marque, modèle, année, carburant, statut).
 - Relevés de kilométrage datés.
 - Un véhicule avec échéances ou dépenses ne se supprime pas, il s'archive.
