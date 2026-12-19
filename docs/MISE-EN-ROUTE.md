@@ -35,3 +35,9 @@ Après le pilote, la formule `gratuit` (1 véhicule actif) redeviendra la formul
 update public.comptes set formule = 'pilote'
 where id = (select id from auth.users where email = 'adresse@du-gerant.com');
 ```
+
+## 6. Page vitrine sur iziflotte.com
+La même application sert la vitrine : le domaine racine `iziflotte.com` (et `www`) affiche `/vitrine` ; toute autre adresse sur ce domaine renvoie vers `app.iziflotte.com`.
+1. Vercel > Settings > Domains : ajouter `iziflotte.com` et `www.iziflotte.com` (Vercel propose de rediriger l'un vers l'autre : garder `iziflotte.com`).
+2. Hostinger > DNS : remplacer l'enregistrement **A `@`** (`2.57.91.91`) par la valeur donnée par Vercel, et ajouter le **CNAME `www`** indiqué par Vercel.
+3. Adresse `contact@iziflotte.com` : à créer (boîte e-mail ou redirection vers votre adresse personnelle) avant de publier la vitrine.

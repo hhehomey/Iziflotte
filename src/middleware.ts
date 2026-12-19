@@ -4,14 +4,32 @@ import { configSupabase } from "@/lib/supabase/config";
 
 // Pages accessibles sans être connecté.
 // /hors-ligne : page sans donnée serveur ; /api : chaque route vérifie elle-même la connexion (réponse 401, pas de redirection).
-const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/", "/hors-ligne/", "/api/"];
+const PAGES_PUBLIQUES = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth/", "/hors-ligne/", "/api/", "/vitrine"];
 
 function pageConfiguration(probleme: string) {
   const html = `<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IziFlotte : configuration incomplète</title><body style="font-family:system-ui,sans-serif;background:#F6F5F3;color:#12123A;padding:24px;max-width:560px;margin:auto"><h1 style="font-size:22px">IziFlotte n'est pas encore configuré</h1><p>${probleme}</p><p>Dans Vercel : Settings &gt; Environment Variables, vérifiez NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY et NEXT_PUBLIC_SITE_URL, puis redéployez.</p></body></html>`;
   return new NextResponse(html, { status: 503, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
+// Domaine racine (iziflotte.com) : page vitrine ; tout le reste est servi par app.iziflotte.com.
+const DOMAINES_VITRINE = ["iziflotte.com", "www.iziflotte.com"];
+const APP = "https://app.iziflotte.com";
+
 export async function middleware(requete: NextRequest) {
+  const hote = (requete.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
+  if (DOMAINES_VITRINE.includes(hote)) {
+    const chemin = requete.nextUrl.pathname;
+    if (chemin === "/") {
+      const url = requete.nextUrl.clone();
+      url.pathname = "/vitrine";
+      return NextResponse.rewrite(url);
+    }
+    if (chemin.startsWith("/_next/") || /\.(?:png|svg|jpg|jpeg|webp|ico|woff2|webmanifest)$/.test(chemin)) {
+      return NextResponse.next();
+    }
+    return NextResponse.redirect(new URL(`${chemin}${requete.nextUrl.search}`, APP), 308);
+  }
+
   const config = configSupabase();
   if (!config.ok) return pageConfiguration(config.probleme);
 
