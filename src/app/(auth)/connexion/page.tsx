@@ -13,6 +13,11 @@ export default async function PageConnexion({
   return (
     <div className="space-y-5">
       <h1 className="text-2xl font-extrabold">Connexion</h1>
+      {lien === "confirme" && (
+        <p role="status" className="rounded-2xl bg-statut-okFond p-3 text-sm font-semibold text-statut-ok">
+          Adresse e-mail confirmée. Connectez-vous avec votre mot de passe.
+        </p>
+      )}
       {lien === "invalide" && (
         <p role="alert" className="rounded-2xl bg-statut-bientotFond p-3 text-sm font-semibold text-statut-bientot">
           Ce lien n&apos;est plus valable. Connectez-vous ou refaites une demande.

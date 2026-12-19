@@ -2,11 +2,10 @@
 
 import { redirect } from "next/navigation";
 import { creerClientServeur } from "@/lib/supabase/server";
+import { adresseSite } from "@/lib/site";
 
 export type EtatFormulaire = { erreur?: string; message?: string };
 
-// L'adresse du site vient de la configuration, jamais de l'en-tête Host (évite les liens piégés dans les e-mails).
-const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 const MDP_MIN = 8;
 
@@ -43,7 +42,7 @@ export async function sInscrire(_: EtatFormulaire, donnees: FormData): Promise<E
   const { error } = await supabase.auth.signUp({
     email,
     password: motDePasse,
-    options: { emailRedirectTo: `${SITE}/auth/confirmer` },
+    options: { emailRedirectTo: `${adresseSite()}/auth/confirmer` },
   });
   if (error) {
     if (error.code === "weak_password") return { erreur: "Mot de passe trop simple. Choisissez-en un plus long." };
@@ -62,7 +61,7 @@ export async function demanderNouveauMotDePasse(_: EtatFormulaire, donnees: Form
   if (!email) return { erreur: "Saisissez votre adresse e-mail." };
   const supabase = await creerClientServeur();
   await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${SITE}/auth/confirmer?suite=/nouveau-mot-de-passe`,
+    redirectTo: `${adresseSite()}/auth/confirmer?suite=/nouveau-mot-de-passe`,
   });
   // Même réponse que l'adresse existe ou non : on ne révèle pas qui a un compte.
   return { message: "Si un compte existe avec cette adresse, vous allez recevoir un e-mail avec un lien." };

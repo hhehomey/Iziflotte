@@ -18,6 +18,21 @@ export async function GET(requete: NextRequest) {
   const destination = requete.nextUrl.clone();
   destination.search = "";
 
+  // Lien au format standard de Supabase (après vérification, Supabase renvoie ici avec un « code »).
+  const code = searchParams.get("code");
+  if (code) {
+    const supabase = await creerClientServeur();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      destination.pathname = suite;
+      return NextResponse.redirect(destination);
+    }
+    // Ouvert sur un autre appareil que celui de l'inscription : l'adresse est quand même confirmée.
+    destination.pathname = "/connexion";
+    destination.searchParams.set("lien", suite === "/nouveau-mot-de-passe" ? "invalide" : "confirme");
+    return NextResponse.redirect(destination);
+  }
+
   if (tokenHash && type && TYPES_ACCEPTES.includes(type)) {
     const supabase = await creerClientServeur();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
