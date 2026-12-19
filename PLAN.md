@@ -28,16 +28,16 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Historique des renouvellements conservé.
 - **Tests** : calcul des statuts aux limites (veille, jour même, lendemain), périodicité, pas de double dépense.
 
-## Tranche 3 — Fiche véhicule (faite le 19 décembre 2026)
+## Tranche 3 — Fiche véhicule (faite et validée en ligne le 19 décembre 2026)
 - Une page : échéances et statuts, dernier et prochain entretien, coût cumulé, historique des renouvellements, documents.
 
-## Tranche 4 — Dépenses (4a saisie, reçu et coûts ; 4b hors ligne : faites le 19 décembre 2026)
+## Tranche 4 — Dépenses (4a saisie, reçu et coûts ; 4b hors ligne : faites et validées en ligne le 19 décembre 2026)
 - Saisie : date, libellé, montant FCFA, catégorie (carburant, entretien, réparation, assurance, taxes, autre), véhicule, kilométrage, photo du justificatif (compressée avant envoi).
 - Saisie hors ligne (mécanisme d'IziChantier : page statique, IndexedDB, envoi au retour du réseau sans doublon).
 - Coût total par véhicule sur une période ; coût moyen au kilomètre quand le kilométrage le permet.
 - **Tests** : coût total, coût par kilomètre, dépenses hors ligne sans doublon.
 
-## Tranche 5 — Entretien et vidange (faite le 19 décembre 2026)
+## Tranche 5 — Entretien et vidange (faite et validée en ligne le 19 décembre 2026)
 - Rappel par date **et** par kilométrage, le premier atteint déclenche.
 - Estimation du kilométrage entre deux relevés (usage moyen), toujours signalée comme estimation.
 - **Tests** : déclenchement par date, par kilomètres, estimation.
