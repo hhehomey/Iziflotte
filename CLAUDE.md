@@ -87,5 +87,5 @@ Abonnement mensuel **par véhicule** en FCFA, tarif dégressif pour les PME, pal
 - Cible : **UEMOA, Bénin d'abord** (la France n'est pas visée au lancement).
 - Motos-taxis : **V2**, après le pilote.
 - Alertes : **e-mail seul** au lancement, WhatsApp dès validation des modèles par Meta.
-- Fréquences par défaut au Bénin (modifiables par échéance) : assurance annuelle, TVM annuelle, **visite technique annuelle** (confirmé), **vidange tous les 5 000 km** (confirmé ; rappel au kilométrage construit à la tranche 5, la date de 6 mois sert de secours d'ici là).
+- Fréquences par défaut au Bénin (modifiables par échéance) : assurance annuelle, TVM annuelle, **visite technique annuelle** (confirmé), **vidange tous les 5 000 km ou tous les 3 mois, au premier des deux atteint** (confirmé ; migration `0005` ; rappel au kilométrage construit à la tranche 5).
 - Palier gratuit : **1 véhicule**, mais **pendant le pilote, aucun compte n'est limité** (formule `pilote` attribuée par défaut, migration `0003`). La limite d'1 véhicule (formule `gratuit`) est déjà codée dans la base et sera réactivée après le pilote par une nouvelle migration.

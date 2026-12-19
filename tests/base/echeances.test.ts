@@ -56,6 +56,13 @@ describe("types d'échéance", () => {
   it("les types du Bénin sont lisibles et non modifiables par un gestionnaire", async () => {
     const r = await enTantQue<{ code: string }>(db, A, "select code from public.types_echeance where pays = 'BJ' order by ordre");
     expect(r.rows.map((t) => t.code)).toEqual(["assurance", "tvm", "visite_technique", "vidange", "autre"]);
+    const f = await enTantQue(db, A, "select code, periodicite_mois from public.types_echeance where pays = 'BJ' and periodicite_mois is not null order by ordre");
+    expect(f.rows).toEqual([
+      { code: "assurance", periodicite_mois: 12 },
+      { code: "tvm", periodicite_mois: 12 },
+      { code: "visite_technique", periodicite_mois: 12 },
+      { code: "vidange", periodicite_mois: 3 },
+    ]);
     await expect(enTantQue(db, A, "update public.types_echeance set periodicite_mois = 1")).rejects.toThrow();
     await expect(
       enTantQue(db, A, "insert into public.types_echeance (pays, code, libelle, categorie_depense) values ('BJ','x','x','autre')"),
