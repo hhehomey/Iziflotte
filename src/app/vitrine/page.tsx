@@ -10,11 +10,11 @@ export const metadata: Metadata = {
   title: { absolute: "IziFlotte · Votre flotte, toujours en règle" },
   description:
     "Assurance, TVM, visite technique, vidange : IziFlotte prévient les gérants de flotte avant chaque date limite et suit le coût de chaque véhicule. Gratuit pendant le pilote.",
-  alternates: { canonical: "https://iziflotte.com" },
+  alternates: { canonical: "https://www.iziflotte.com/" },
   openGraph: {
     title: "IziFlotte · Votre flotte, toujours en règle",
     description: "Ne ratez plus une assurance, une TVM ou une visite technique. Gratuit pendant le pilote.",
-    url: "https://iziflotte.com",
+    url: "https://www.iziflotte.com/",
     siteName: "IziFlotte",
     locale: "fr_FR",
     type: "website",
