@@ -30,3 +30,11 @@
 - **`types_echeance`** : lecture seule pour les comptes ; aucune écriture possible depuis l'application.
 - **Suppression d'un véhicule** : impossible dès qu'il a une échéance ou une dépense (`on delete restrict`).
 - **Tests** : 18 tests de base sur les échéances (renouvellement, fins de mois, double clôture, historique, isolation entre comptes et visiteur anonyme), en plus des 13 sur les véhicules.
+
+## Photo du véhicule (19 décembre 2026)
+- **Stockage** `photos` **privé** (jamais public), limité à 2 Mo et aux types `image/jpeg` et `image/webp`.
+- **Politiques** sur `storage.objects` : lecture, ajout, remplacement et suppression seulement dans le dossier `<id utilisateur>/`.
+- **Base** : `vehicules.photo_chemin` doit avoir la forme `<uuid>/<nom>` et commencer par l'identifiant du propriétaire du véhicule (contrainte) : impossible de pointer vers la photo d'un autre compte ou vers un chemin piégé.
+- **Envoi** : compression dans le navigateur ; le serveur revérifie type et taille, construit lui-même le chemin à partir de l'utilisateur connecté (jamais à partir d'une saisie), et supprime l'ancienne photo au remplacement.
+- **Affichage** : liens signés valables une heure, créés côté serveur à chaque affichage.
+- **Tests** : 3 tests de base (seau privé, dossiers étanches entre comptes et visiteur anonyme, contrainte de chemin) ; compression vérifiée dans Chromium.

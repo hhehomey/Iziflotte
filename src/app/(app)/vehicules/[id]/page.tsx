@@ -6,6 +6,7 @@ import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance
 import { StatutVehicule } from "@/components/statut-vehicule";
 import { formaterFCFA } from "@/lib/argent";
 import { aujourdhuiBenin, formaterDate } from "@/lib/dates";
+import { liensPhotos } from "@/lib/photos";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { CARBURANTS, formaterKilometrage, type Carburant, type Statut } from "@/lib/vehicules";
 import {
@@ -26,6 +27,7 @@ type Vehicule = {
   carburant: Carburant | null;
   statut: Statut;
   archive_le: string | null;
+  photo_chemin: string | null;
 };
 
 type Releve = { id: string; kilometrage: number; releve_le: string };
@@ -41,17 +43,17 @@ export default async function FicheVehicule({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ renouvele?: string; ajout?: string }>;
+  searchParams: Promise<{ renouvele?: string; ajout?: string; photo?: string }>;
 }) {
   const { id } = await params;
-  const { renouvele, ajout } = await searchParams;
+  const { renouvele, ajout, photo } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
 
   const supabase = await creerClientServeur();
   const [{ data: v }, { data: releves }, { data: ouvertes }, { data: historique }, { data: depenses }] = await Promise.all([
     supabase
       .from("vehicules")
-      .select("id, nom, immatriculation, marque, modele, annee, carburant, statut, archive_le")
+      .select("id, nom, immatriculation, marque, modele, annee, carburant, statut, archive_le, photo_chemin")
       .eq("id", id)
       .maybeSingle<Vehicule>(),
     supabase
@@ -83,12 +85,23 @@ export default async function FicheVehicule({
   const coutTotal = (depenses ?? []).reduce((somme, d) => somme + d.montant, 0);
   if (!v) notFound();
 
+  const lienPhoto = v.photo_chemin ? (await liensPhotos(supabase, [v.photo_chemin])).get(v.photo_chemin) : undefined;
   const dernier = releves?.[0];
   const archive = Boolean(v.archive_le);
 
   return (
     <div className="space-y-6">
       <Link href="/vehicules" className="lien text-sm">← Véhicules</Link>
+
+      {lienPhoto && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={lienPhoto} alt={`Photo de ${v.nom}`} className="h-56 w-full rounded-carte object-cover shadow-carte sm:h-72" />
+      )}
+      {photo === "echec" && (
+        <p role="alert" className="rounded-2xl bg-statut-bientotFond p-3 font-semibold text-statut-bientot">
+          Le véhicule est enregistré, mais la photo n&apos;a pas pu être envoyée. Ajoutez-la depuis « Modifier les informations ».
+        </p>
+      )}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -115,7 +128,9 @@ export default async function FicheVehicule({
             {v.carburant ? CARBURANTS[v.carburant] : "carburant non renseigné"}
           </p>
           {!archive && (
-            <Link href={`/vehicules/${v.id}/modifier`} className="lien inline-block pt-2 text-sm">Modifier les informations</Link>
+            <Link href={`/vehicules/${v.id}/modifier`} className="lien inline-block pt-2 text-sm">
+              {v.photo_chemin ? "Modifier les informations ou la photo" : "Modifier les informations ou ajouter une photo"}
+            </Link>
           )}
         </div>
       </section>

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { creerClientServeur } from "@/lib/supabase/server";
+import { enregistrerPhotoVehicule } from "@/lib/photos";
 import { lireKilometrage, validerVehicule } from "@/lib/vehicules";
 
 export type EtatAction = { erreur?: string; message?: string };
@@ -37,8 +38,9 @@ export async function creerVehicule(_: EtatAction, donnees: FormData): Promise<E
   if (km !== null) {
     await supabase.from("releves_km").insert({ vehicule_id: data.id, kilometrage: km });
   }
+  const erreurPhoto = await enregistrerPhotoVehicule(supabase, data.id, donnees.get("photo"));
   revalidatePath("/vehicules");
-  redirect(`/vehicules/${data.id}`);
+  redirect(`/vehicules/${data.id}${erreurPhoto ? "?photo=echec" : ""}`);
 }
 
 export async function modifierVehicule(id: string, _: EtatAction, donnees: FormData): Promise<EtatAction> {
@@ -47,8 +49,11 @@ export async function modifierVehicule(id: string, _: EtatAction, donnees: FormD
   if (!v.ok) return { erreur: v.erreur };
 
   const supabase = await creerClientServeur();
+  const { data: avant } = await supabase.from("vehicules").select("photo_chemin").eq("id", id).maybeSingle<{ photo_chemin: string | null }>();
   const { error } = await supabase.from("vehicules").update(v.vehicule).eq("id", id);
   if (error) return { erreur: messageErreur(error) };
+  const erreurPhoto = await enregistrerPhotoVehicule(supabase, id, donnees.get("photo"), avant?.photo_chemin ?? null);
+  if (erreurPhoto) return { erreur: erreurPhoto };
   revalidatePath("/vehicules");
   redirect(`/vehicules/${id}`);
 }

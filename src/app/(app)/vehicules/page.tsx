@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { StatutVehicule } from "@/components/statut-vehicule";
+import { liensPhotos } from "@/lib/photos";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { formaterKilometrage, type Statut } from "@/lib/vehicules";
 
@@ -13,6 +14,7 @@ type Ligne = {
   modele: string | null;
   statut: Statut;
   archive_le: string | null;
+  photo_chemin: string | null;
 };
 
 export default async function PageVehicules({ searchParams }: { searchParams: Promise<{ archives?: string }> }) {
@@ -22,7 +24,7 @@ export default async function PageVehicules({ searchParams }: { searchParams: Pr
 
   let requete = supabase
     .from("vehicules")
-    .select("id, nom, immatriculation, marque, modele, statut, archive_le")
+    .select("id, nom, immatriculation, marque, modele, statut, archive_le, photo_chemin")
     .order("nom");
   requete = voirArchives ? requete.not("archive_le", "is", null) : requete.is("archive_le", null);
   const [{ data: vehicules, error }, { data: kms }] = await Promise.all([
@@ -30,6 +32,7 @@ export default async function PageVehicules({ searchParams }: { searchParams: Pr
     supabase.from("vehicules_kilometrage").select("vehicule_id, kilometrage").returns<{ vehicule_id: string; kilometrage: number }[]>(),
   ]);
   const kmParVehicule = new Map((kms ?? []).map((k) => [k.vehicule_id, k.kilometrage]));
+  const photos = await liensPhotos(supabase, (vehicules ?? []).map((v) => v.photo_chemin));
 
   return (
     <div className="space-y-6">
@@ -62,7 +65,11 @@ export default async function PageVehicules({ searchParams }: { searchParams: Pr
           const km = kmParVehicule.get(v.id);
           return (
             <li key={v.id}>
-              <Link href={`/vehicules/${v.id}`} className="carte block transition hover:shadow-lg">
+              <Link href={`/vehicules/${v.id}`} className="carte block overflow-hidden transition hover:shadow-lg">
+                {v.photo_chemin && photos.get(v.photo_chemin) && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={photos.get(v.photo_chemin)} alt="" loading="lazy" className="-mx-5 -mt-5 mb-4 h-40 w-[calc(100%+2.5rem)] max-w-none object-cover" />
+                )}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-lg font-bold">{v.nom}</p>

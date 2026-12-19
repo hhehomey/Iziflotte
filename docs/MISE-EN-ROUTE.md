@@ -4,7 +4,7 @@ Tout se fait dans un navigateur, y compris sur téléphone.
 
 ## 1. Supabase (base de données et comptes)
 1. supabase.com > New project : nom `iziflotte`, région **eu-west-3 (Paris)** ou la plus proche, mot de passe de base fort (à garder dans un gestionnaire de mots de passe).
-2. SQL Editor : coller et exécuter, **dans l'ordre**, chaque fichier de `supabase/migrations/` (`0001_socle.sql`, puis `0002_vehicules.sql`, etc.). Chaque fichier ne s'exécute qu'une seule fois.
+2. SQL Editor : coller et exécuter, **dans l'ordre**, chaque fichier de `supabase/migrations/` (`0001_socle.sql`, puis `0002_vehicules.sql`, etc.). Chaque fichier ne s'exécute qu'une seule fois. `0006_photos_vehicules.sql` crée aussi le stockage privé « photos » (visible ensuite dans Storage).
 3. Authentication > Sign In / Providers > Email : « Confirm email » activé. Mot de passe : 8 caractères minimum.
 4. Authentication > URL Configuration :
    - Site URL : `https://app.iziflotte.com`

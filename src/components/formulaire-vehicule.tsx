@@ -2,6 +2,8 @@
 
 import { useActionState } from "react";
 import type { EtatAction } from "@/app/(app)/vehicules/actions";
+import { ChampPhoto } from "@/components/champ-photo";
+import { compresserPhoto } from "@/lib/compression-image";
 import { CARBURANTS, STATUTS } from "@/lib/vehicules";
 
 type Valeurs = {
@@ -18,14 +20,30 @@ export function FormulaireVehicule({
   action,
   valeurs = {},
   avecKilometrage = false,
+  photoActuelle,
   bouton,
 }: {
   action: (etat: EtatAction, donnees: FormData) => Promise<EtatAction>;
   valeurs?: Valeurs;
   avecKilometrage?: boolean;
+  photoActuelle?: string | null;
   bouton: string;
 }) {
-  const [etat, envoyer, enCours] = useActionState(action, {});
+  // La photo est compressée dans le téléphone avant l'envoi au serveur.
+  async function actionAvecPhoto(etatPrecedent: EtatAction, donnees: FormData): Promise<EtatAction> {
+    const photo = donnees.get("photo");
+    if (photo instanceof File && photo.size > 0) {
+      try {
+        donnees.set("photo", await compresserPhoto(photo));
+      } catch {
+        return { erreur: "Cette photo n'a pas pu être lue. Essayez une autre photo (format JPEG ou PNG)." };
+      }
+    } else {
+      donnees.delete("photo");
+    }
+    return action(etatPrecedent, donnees);
+  }
+  const [etat, envoyer, enCours] = useActionState(actionAvecPhoto, {});
 
   return (
     <form action={envoyer} className="space-y-4" noValidate>
@@ -69,6 +87,7 @@ export function FormulaireVehicule({
           </select>
         </div>
       </div>
+      <ChampPhoto photoActuelle={photoActuelle} />
       <div>
         <label htmlFor="statut" className="etiquette">État</label>
         <select id="statut" name="statut" defaultValue={valeurs.statut ?? "en_service"} className="champ">
