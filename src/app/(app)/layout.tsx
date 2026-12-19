@@ -4,6 +4,9 @@ import { NavigationBas, NavigationLaterale } from "@/components/navigation";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { seDeconnecter } from "../(auth)/actions";
 
+// Pages propres à chaque compte : toujours rendues à la demande, jamais figées à la compilation.
+export const dynamic = "force-dynamic";
+
 export default async function MiseEnPageApp({ children }: { children: React.ReactNode }) {
   const supabase = await creerClientServeur();
   const {
