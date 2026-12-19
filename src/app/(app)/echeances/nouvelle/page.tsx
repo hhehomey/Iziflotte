@@ -19,7 +19,7 @@ export default async function PageNouvelleEcheance({
     supabase.from("vehicules").select("id, nom, immatriculation").is("archive_le", null).order("nom"),
     supabase
       .from("types_echeance")
-      .select("code, libelle, periodicite_mois, aide")
+      .select("code, libelle, periodicite_mois, aide, intervalle_km")
       .eq("pays", compte?.pays ?? "BJ")
       .order("ordre")
       .returns<TypeEcheance[]>(),

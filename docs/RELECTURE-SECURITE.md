@@ -52,3 +52,8 @@
 - **`/api/depenses-hors-ligne`** : vérifie la session (401 sinon, jamais de redirection), revalide toute la saisie, s'appuie sur la RLS (un véhicule d'un autre compte est refusé) et sur `cle_client` (une dépense renvoyée est reconnue et non doublée).
 - **Déconnexion** : la liste des véhicules gardée dans le téléphone est effacée.
 - **Vérification** : `scripts/verifier-hors-ligne.mjs` (Chromium) : coupure du serveur, ouverture de la page hors ligne, dépense gardée, retour du réseau, envoi automatique unique.
+
+## Tranche 5 — rappel au kilométrage (19 décembre 2026)
+- **`echeances`** : `km_limite`, `intervalle_km` modifiables par le gestionnaire (droits par colonne) ; `km_paiement` écrit seulement par `renouveler_echeance()`.
+- **`renouveler_echeance()`** (nouvelle version, paramètre `p_kilometrage` facultatif) : mêmes garanties que la précédente (propriétaire vérifié, verrou, pas de double clôture) ; refuse un kilométrage hors bornes ; le relevé et la dépense créés reçoivent le kilométrage et appartiennent à `auth.uid()`. L'ancienne signature est supprimée.
+- **Calcul** : l'estimation du compteur n'est faite qu'avec au moins deux relevés couvrant une semaine dans les 6 derniers mois ; elle est toujours affichée comme estimation (« environ »). Testé (13 tests).

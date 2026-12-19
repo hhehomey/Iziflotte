@@ -188,3 +188,41 @@ describe("isolation", () => {
     await expect(enTantQue(db, B, "update public.echeances set vehicule_id = $1 where id = $2", [vehiculeA, idB])).rejects.toThrow();
   });
 });
+
+describe("vidange au kilométrage", () => {
+  it("le type vidange propose 5 000 km et 3 mois", async () => {
+    const r = await enTantQue(db, A, "select periodicite_mois, intervalle_km from public.types_echeance where pays = 'BJ' and code = 'vidange'");
+    expect(r.rows[0]).toEqual({ periodicite_mois: 3, intervalle_km: 5000 });
+  });
+
+  it("au paiement, le prochain km limite = km noté + 5 000 ; relevé et dépense reçoivent le km", async () => {
+    const r = await enTantQue<{ id: string }>(
+      db, A,
+      `insert into public.echeances (vehicule_id, type_code, libelle, date_limite, montant_prevu, periodicite_mois, km_limite, intervalle_km)
+       values ($1, 'vidange', 'Vidange', '2027-01-15', 25000, 3, 125000, 5000) returning id`,
+      [vehiculeA],
+    );
+    const s = await enTantQue<{ s: string }>(db, A, "select public.renouveler_echeance($1, '2026-12-10'::date, 25000, null, false, 124600) as s", [r.rows[0].id]);
+    const suivante = await enTantQue(db, A, "select date_limite::text as date, km_limite, intervalle_km from public.echeances where id = $1", [s.rows[0].s]);
+    expect(suivante.rows[0]).toEqual({ date: "2027-04-15", km_limite: 129600, intervalle_km: 5000 });
+    expect((await enTantQue(db, A, "select kilometrage from public.releves_km")).rows).toEqual([{ kilometrage: 124600 }]);
+    expect((await enTantQue(db, A, "select kilometrage from public.depenses")).rows).toEqual([{ kilometrage: 124600 }]);
+    expect((await enTantQue(db, A, "select km_paiement from public.echeances where id = $1", [r.rows[0].id])).rows).toEqual([{ km_paiement: 124600 }]);
+  });
+
+  it("sans km noté, le prochain km limite = ancien km limite + intervalle", async () => {
+    const r = await enTantQue<{ id: string }>(
+      db, A,
+      `insert into public.echeances (vehicule_id, type_code, libelle, date_limite, km_limite, intervalle_km, periodicite_mois)
+       values ($1, 'vidange', 'Vidange', '2027-01-15', 125000, 5000, 3) returning id`,
+      [vehiculeA],
+    );
+    const s = await enTantQue<{ s: string }>(db, A, "select public.renouveler_echeance($1, '2026-12-10'::date, null) as s", [r.rows[0].id]);
+    expect((await enTantQue(db, A, "select km_limite from public.echeances where id = $1", [s.rows[0].s])).rows).toEqual([{ km_limite: 130000 }]);
+  });
+
+  it("refuse un kilométrage négatif", async () => {
+    const r = await enTantQue<{ id: string }>(db, A, "insert into public.echeances (vehicule_id, type_code, libelle, date_limite) values ($1, 'vidange', 'Vidange', '2027-01-15') returning id", [vehiculeA]);
+    await expect(enTantQue(db, A, "select public.renouveler_echeance($1, '2026-12-10'::date, null, null, false, -1)", [r.rows[0].id])).rejects.toThrow(/kilometrage_invalide/);
+  });
+});

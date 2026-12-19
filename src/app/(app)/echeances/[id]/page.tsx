@@ -5,7 +5,10 @@ import { FormulaireRenouvellement } from "@/components/formulaire-renouvellement
 import { StatutEcheanceBadge } from "@/components/statut-echeance";
 import { formaterFCFA } from "@/lib/argent";
 import { ajouterMois, aujourdhuiBenin, formaterDate } from "@/lib/dates";
-import { libellePeriodicite, statutEcheance, texteDelai } from "@/lib/echeances";
+import { libellePeriodicite, texteDelai } from "@/lib/echeances";
+import { etatEcheance } from "@/lib/etat-echeance";
+import { texteKilometrique } from "@/lib/kilometrage";
+import { formaterKilometrage } from "@/lib/vehicules";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { renouvelerEcheance, supprimerEcheance } from "../actions";
 
@@ -23,6 +26,9 @@ type Echeance = {
   cloturee_le: string | null;
   montant_paye: number | null;
   suivante_id: string | null;
+  km_limite: number | null;
+  intervalle_km: number | null;
+  km_paiement: number | null;
   vehicule: { nom: string; immatriculation: string } | null;
 };
 
@@ -32,13 +38,19 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
   const supabase = await creerClientServeur();
   const { data: e } = await supabase
     .from("echeances")
-    .select("id, vehicule_id, libelle, date_limite, montant_prevu, reference, periodicite_mois, statut, cloturee_le, montant_paye, suivante_id, vehicule:vehicules(nom, immatriculation)")
+    .select("id, vehicule_id, libelle, date_limite, montant_prevu, reference, periodicite_mois, statut, cloturee_le, montant_paye, suivante_id, km_limite, intervalle_km, km_paiement, vehicule:vehicules(nom, immatriculation)")
     .eq("id", id)
     .maybeSingle<Echeance>();
   if (!e) notFound();
 
   const aujourdhui = aujourdhuiBenin();
   const ouverte = e.statut === "ouverte";
+  const { data: releves } = await supabase
+    .from("releves_km")
+    .select("kilometrage, releve_le")
+    .eq("vehicule_id", e.vehicule_id)
+    .returns<{ kilometrage: number; releve_le: string }[]>();
+  const etat = etatEcheance(e, releves ?? [], aujourdhui);
 
   return (
     <div className="mx-auto max-w-xl space-y-5">
@@ -50,7 +62,7 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
           <p className="font-semibold text-gris">{e.vehicule?.nom} · {e.vehicule?.immatriculation}</p>
         </div>
         {ouverte ? (
-          <StatutEcheanceBadge statut={statutEcheance(e.date_limite, aujourdhui)} />
+          <StatutEcheanceBadge statut={etat.statut} />
         ) : (
           <span className="rounded-full bg-fond px-3 py-1 text-xs font-bold text-gris">Payée</span>
         )}
@@ -60,6 +72,19 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
         <p className="text-sm font-semibold text-gris">Date limite</p>
         <p className="text-2xl font-extrabold">{formaterDate(e.date_limite)}</p>
         {ouverte && <p className="font-semibold">{texteDelai(e.date_limite, aujourdhui)}</p>}
+        {e.km_limite != null && (
+          <div className="pt-2">
+            <p className="text-sm font-semibold text-gris">Ou au kilométrage</p>
+            <p className="text-2xl font-extrabold">{formaterKilometrage(e.km_limite)}</p>
+            {ouverte && etat.km && (
+              <p className="font-semibold">
+                {texteKilometrique(etat.km, formaterKilometrage)}
+                {etat.km.dateEstimee ? ` · atteint vers le ${formaterDate(etat.km.dateEstimee)} (estimation)` : ""}
+              </p>
+            )}
+            {ouverte && !etat.km && <p className="text-sm text-gris">Notez le kilométrage du véhicule pour suivre ce rappel.</p>}
+          </div>
+        )}
         <dl className="grid grid-cols-2 gap-3 pt-3 text-sm">
           <div>
             <dt className="text-gris">Montant prévu</dt>
@@ -69,6 +94,18 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
             <dt className="text-gris">Renouvellement</dt>
             <dd className="font-semibold">{libellePeriodicite(e.periodicite_mois)}</dd>
           </div>
+          {e.intervalle_km && (
+            <div>
+              <dt className="text-gris">Au kilométrage</dt>
+              <dd className="font-semibold">Tous les {formaterKilometrage(e.intervalle_km)}</dd>
+            </div>
+          )}
+          {!ouverte && e.km_paiement != null && (
+            <div>
+              <dt className="text-gris">Compteur au paiement</dt>
+              <dd className="font-semibold">{formaterKilometrage(e.km_paiement)}</dd>
+            </div>
+          )}
           {e.reference && (
             <div>
               <dt className="text-gris">Référence</dt>
@@ -99,6 +136,7 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
               aujourdhui={aujourdhui}
               montantPrevu={e.montant_prevu}
               prochaineDate={e.periodicite_mois ? ajouterMois(e.date_limite, e.periodicite_mois) : null}
+              avecKilometrage={e.intervalle_km != null || e.km_limite != null}
             />
           </section>
 

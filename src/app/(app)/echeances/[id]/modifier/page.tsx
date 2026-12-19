@@ -15,14 +15,14 @@ export default async function PageModifierEcheance({ params }: { params: Promise
   const [{ data: e }, { data: vehicules }, { data: types }] = await Promise.all([
     supabase
       .from("echeances")
-      .select("id, vehicule_id, type_code, libelle, date_limite, montant_prevu, reference, periodicite_mois")
+      .select("id, vehicule_id, type_code, libelle, date_limite, montant_prevu, reference, periodicite_mois, km_limite, intervalle_km")
       .eq("id", id)
       .eq("statut", "ouverte")
       .maybeSingle(),
     supabase.from("vehicules").select("id, nom, immatriculation").is("archive_le", null).order("nom"),
     supabase
       .from("types_echeance")
-      .select("code, libelle, periodicite_mois, aide")
+      .select("code, libelle, periodicite_mois, aide, intervalle_km")
       .eq("pays", compte?.pays ?? "BJ")
       .order("ordre")
       .returns<TypeEcheance[]>(),

@@ -8,11 +8,13 @@ export function FormulaireRenouvellement({
   aujourdhui,
   montantPrevu,
   prochaineDate,
+  avecKilometrage = false,
 }: {
   action: (etat: EtatAction, donnees: FormData) => Promise<EtatAction>;
   aujourdhui: string;
   montantPrevu: number | null;
   prochaineDate: string | null;
+  avecKilometrage?: boolean;
 }) {
   const [etat, envoyer, enCours] = useActionState(action, {});
   const [sansSuite, setSansSuite] = useState(false);
@@ -30,6 +32,14 @@ export function FormulaireRenouvellement({
           <p className="mt-1 text-sm text-gris">Il sera ajouté aux dépenses du véhicule.</p>
         </div>
       </div>
+
+      {avecKilometrage && (
+        <div>
+          <label htmlFor="kilometrage" className="etiquette">Kilométrage au compteur</label>
+          <input id="kilometrage" name="kilometrage" inputMode="numeric" placeholder="Ex. : 124 600" className="champ" />
+          <p className="mt-1 text-sm text-gris">Le prochain rappel sera calculé à partir de ce kilométrage.</p>
+        </div>
+      )}
 
       {!sansSuite && (
         <div>

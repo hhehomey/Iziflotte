@@ -94,13 +94,19 @@ describe("validerEcheance", () => {
   it("prend le libellé du type par défaut et lit le montant", () => {
     expect(valider({ vehicule_id: vehicule, type_code: "assurance", date_limite: "2027-01-31", montant_prevu: "150 000", periodicite_mois: "12" })).toEqual({
       ok: true,
-      echeance: { vehicule_id: vehicule, type_code: "assurance", libelle: "Assurance", date_limite: "2027-01-31", montant_prevu: 150000, reference: null, periodicite_mois: 12 },
+      echeance: { vehicule_id: vehicule, type_code: "assurance", libelle: "Assurance", date_limite: "2027-01-31", montant_prevu: 150000, reference: null, periodicite_mois: 12, km_limite: null, intervalle_km: null },
     });
   });
   it("accepte un montant vide (montant inconnu) et aucune fréquence", () => {
     const r = valider({ vehicule_id: vehicule, type_code: "assurance", date_limite: "2027-01-31", montant_prevu: "", periodicite_mois: "" });
     expect(r.ok && r.echeance.montant_prevu).toBeNull();
     expect(r.ok && r.echeance.periodicite_mois).toBeNull();
+  });
+  it("lit le rappel au kilométrage et refuse des valeurs absurdes", () => {
+    const r = valider({ vehicule_id: vehicule, type_code: "assurance", date_limite: "2027-01-31", km_limite: "130 000", intervalle_km: "5 000 km" });
+    expect(r.ok && [r.echeance.km_limite, r.echeance.intervalle_km]).toEqual([130000, 5000]);
+    expect(valider({ vehicule_id: vehicule, type_code: "assurance", date_limite: "2027-01-31", km_limite: "abc" }).ok).toBe(false);
+    expect(valider({ vehicule_id: vehicule, type_code: "assurance", date_limite: "2027-01-31", intervalle_km: "50" }).ok).toBe(false);
   });
   it("exige un libellé pour « Autre »", () => {
     expect(valider({ vehicule_id: vehicule, type_code: "autre", date_limite: "2027-01-31" }).ok).toBe(false);

@@ -2,7 +2,9 @@ import Link from "next/link";
 import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance";
 import { formaterFCFA } from "@/lib/argent";
 import { aujourdhuiBenin } from "@/lib/dates";
-import { prevoirTresorerie, statutEcheance } from "@/lib/echeances";
+import { prevoirTresorerie } from "@/lib/echeances";
+import { etatEcheance } from "@/lib/etat-echeance";
+import { relevesParVehicule } from "@/lib/kilometrage";
 import { creerClientServeur } from "@/lib/supabase/server";
 
 export const metadata = { title: "Accueil" };
@@ -26,16 +28,23 @@ export default async function Accueil() {
   const [{ data: echeances }, { count: nbVehicules }] = await Promise.all([
     supabase
       .from("echeances")
-      .select("id, libelle, date_limite, montant_prevu, vehicule:vehicules(nom, immatriculation)")
+      .select("id, vehicule_id, libelle, date_limite, montant_prevu, km_limite, vehicule:vehicules(nom, immatriculation)")
       .eq("statut", "ouverte")
       .order("date_limite")
       .returns<EcheanceOuverte[]>(),
     supabase.from("vehicules").select("id", { count: "exact", head: true }).is("archive_le", null),
   ]);
+  const { data: tousReleves } = await supabase
+    .from("releves_km")
+    .select("vehicule_id, kilometrage, releve_le")
+    .gte("releve_le", new Date(Date.now() - 200 * 86_400_000).toISOString().slice(0, 10))
+    .returns<{ vehicule_id: string; kilometrage: number; releve_le: string }[]>();
+  const releves = relevesParVehicule(tousReleves ?? []);
+  const statutDe = (e: EcheanceOuverte) => etatEcheance(e, releves.get(e.vehicule_id), aujourdhui).statut;
 
   const liste = echeances ?? [];
-  const enRetard = liste.filter((e) => statutEcheance(e.date_limite, aujourdhui) === "en_retard");
-  const aVenir = liste.filter((e) => statutEcheance(e.date_limite, aujourdhui) === "a_venir");
+  const enRetard = liste.filter((e) => statutDe(e) === "en_retard");
+  const aVenir = liste.filter((e) => statutDe(e) === "a_venir");
   const prevision = prevoirTresorerie(liste, aujourdhui);
   const urgentes = [...enRetard, ...aVenir].slice(0, 5);
 
@@ -95,7 +104,7 @@ export default async function Accueil() {
             {urgentes.length ? (
               <div className="divide-y divide-bordure">
                 {urgentes.map((e) => (
-                  <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} avecVehicule />
+                  <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} releves={releves.get(e.vehicule_id)} avecVehicule />
                 ))}
               </div>
             ) : (

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance";
 import { aujourdhuiBenin } from "@/lib/dates";
-import { statutEcheance } from "@/lib/echeances";
+import { etatEcheance } from "@/lib/etat-echeance";
+import { relevesParVehicule } from "@/lib/kilometrage";
 import { creerClientServeur } from "@/lib/supabase/server";
 
 export const metadata = { title: "Échéances" };
@@ -12,17 +13,24 @@ export default async function PageEcheances() {
   const [{ data: echeances, error }, { count: nbVehicules }] = await Promise.all([
     supabase
       .from("echeances")
-      .select("id, libelle, date_limite, montant_prevu, vehicule:vehicules(nom, immatriculation)")
+      .select("id, vehicule_id, libelle, date_limite, montant_prevu, km_limite, vehicule:vehicules(nom, immatriculation)")
       .eq("statut", "ouverte")
       .order("date_limite")
       .returns<EcheanceOuverte[]>(),
     supabase.from("vehicules").select("id", { count: "exact", head: true }).is("archive_le", null),
   ]);
+  const { data: tousReleves } = await supabase
+    .from("releves_km")
+    .select("vehicule_id, kilometrage, releve_le")
+    .gte("releve_le", new Date(Date.now() - 200 * 86_400_000).toISOString().slice(0, 10))
+    .returns<{ vehicule_id: string; kilometrage: number; releve_le: string }[]>();
+  const releves = relevesParVehicule(tousReleves ?? []);
+  const statutDe = (e: EcheanceOuverte) => etatEcheance(e, releves.get(e.vehicule_id), aujourdhui).statut;
 
   const groupes = [
-    { titre: "En retard", liste: (echeances ?? []).filter((e) => statutEcheance(e.date_limite, aujourdhui) === "en_retard") },
-    { titre: "Dans les 30 prochains jours", liste: (echeances ?? []).filter((e) => statutEcheance(e.date_limite, aujourdhui) === "a_venir") },
-    { titre: "Plus tard", liste: (echeances ?? []).filter((e) => statutEcheance(e.date_limite, aujourdhui) === "a_jour") },
+    { titre: "En retard", liste: (echeances ?? []).filter((e) => statutDe(e) === "en_retard") },
+    { titre: "Dans les 30 prochains jours", liste: (echeances ?? []).filter((e) => statutDe(e) === "a_venir") },
+    { titre: "Plus tard", liste: (echeances ?? []).filter((e) => statutDe(e) === "a_jour") },
   ];
 
   return (
@@ -61,7 +69,7 @@ export default async function PageEcheances() {
               </h2>
               <div className="divide-y divide-bordure">
                 {g.liste.map((e) => (
-                  <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} avecVehicule />
+                  <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} releves={releves.get(e.vehicule_id)} avecVehicule />
                 ))}
               </div>
             </section>

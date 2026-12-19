@@ -12,6 +12,8 @@ type Valeurs = {
   montant_prevu?: number | null;
   reference?: string | null;
   periodicite_mois?: number | null;
+  km_limite?: number | null;
+  intervalle_km?: number | null;
 };
 
 export function FormulaireEcheance({
@@ -34,10 +36,16 @@ export function FormulaireEcheance({
     valeurs.periodicite_mois !== undefined ? String(valeurs.periodicite_mois ?? "") : String(type?.periodicite_mois ?? ""),
   );
 
+  const [intervalleKm, setIntervalleKm] = useState<string>(
+    valeurs.intervalle_km !== undefined ? String(valeurs.intervalle_km ?? "") : String(type?.intervalle_km ?? ""),
+  );
+  const avecKm = Boolean(intervalleKm) || valeurs.km_limite != null;
+
   function changerType(code: string) {
     setTypeCode(code);
     const t = types.find((x) => x.code === code);
     setPeriodicite(String(t?.periodicite_mois ?? ""));
+    setIntervalleKm(String(t?.intervalle_km ?? ""));
   }
 
   const optionsPeriodicite = PERIODICITES.some((p) => String(p.mois) === periodicite) || periodicite === ""
@@ -100,6 +108,20 @@ export function FormulaireEcheance({
         </select>
         <p className="mt-1 text-sm text-gris">Une fois payée, l&apos;échéance suivante est créée toute seule à cette fréquence.</p>
       </div>
+
+      {avecKm && (
+        <div className="grid gap-4 rounded-2xl bg-fond p-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="km_limite" className="etiquette">Ou au kilométrage</label>
+            <input id="km_limite" name="km_limite" inputMode="numeric" defaultValue={valeurs.km_limite ?? ""} placeholder="Ex. : 130 000" className="champ" />
+            <p className="mt-1 text-sm text-gris">Compteur à ne pas dépasser. Le premier des deux (date ou kilomètres) déclenche le rappel.</p>
+          </div>
+          <div>
+            <label htmlFor="intervalle_km" className="etiquette">Puis tous les (km)</label>
+            <input id="intervalle_km" name="intervalle_km" inputMode="numeric" value={intervalleKm} onChange={(e) => setIntervalleKm(e.target.value)} placeholder="Ex. : 5 000" className="champ" />
+          </div>
+        </div>
+      )}
 
       <div>
         <label htmlFor="reference" className="etiquette">Référence <span className="font-normal text-gris">(n° de police, de quittance… facultatif)</span></label>

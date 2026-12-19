@@ -89,6 +89,7 @@ export type TypeEcheance = {
   libelle: string;
   periodicite_mois: number | null;
   aide: string | null;
+  intervalle_km?: number | null;
 };
 
 export type SaisieEcheance = {
@@ -99,6 +100,8 @@ export type SaisieEcheance = {
   montant_prevu: number | null;
   reference: string | null;
   periodicite_mois: number | null;
+  km_limite: number | null;
+  intervalle_km: number | null;
 };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -136,5 +139,20 @@ export function validerEcheance(
 
   const reference = String(donnees.get("reference") ?? "").trim().slice(0, 60) || null;
 
-  return { ok: true, echeance: { vehicule_id, type_code: type.code, libelle, date_limite, montant_prevu, reference, periodicite_mois } };
+  // Rappel au kilométrage (vidange) : facultatif.
+  const kmTexte = String(donnees.get("km_limite") ?? "").trim();
+  const km_limite = kmTexte ? lireMontant(kmTexte.replace(/km$/i, "").trim()) : null;
+  if (kmTexte && (km_limite === null || km_limite > 5_000_000)) {
+    return { ok: false, erreur: "Kilométrage de la prochaine échéance invalide (par exemple 130 000)." };
+  }
+  const intervalleTexte = String(donnees.get("intervalle_km") ?? "").trim();
+  const intervalle_km = intervalleTexte ? lireMontant(intervalleTexte.replace(/km$/i, "").trim()) : null;
+  if (intervalleTexte && (intervalle_km === null || intervalle_km < 100 || intervalle_km > 200_000)) {
+    return { ok: false, erreur: "Intervalle en kilomètres invalide (par exemple 5 000)." };
+  }
+
+  return {
+    ok: true,
+    echeance: { vehicule_id, type_code: type.code, libelle, date_limite, montant_prevu, reference, periodicite_mois, km_limite, intervalle_km },
+  };
 }

@@ -7,6 +7,7 @@ import { StatutVehicule } from "@/components/statut-vehicule";
 import { formaterFCFA } from "@/lib/argent";
 import { CATEGORIES, coutParKm, totalDepenses, type Categorie } from "@/lib/depenses";
 import { aujourdhuiBenin, formaterDate } from "@/lib/dates";
+import { kilometrageActuel } from "@/lib/kilometrage";
 import { liensPhotos } from "@/lib/photos";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { CARBURANTS, formaterKilometrage, type Carburant, type Statut } from "@/lib/vehicules";
@@ -67,7 +68,7 @@ export default async function FicheVehicule({
       .returns<Releve[]>(),
     supabase
       .from("echeances")
-      .select("id, libelle, date_limite, montant_prevu")
+      .select("id, vehicule_id, libelle, date_limite, montant_prevu, km_limite")
       .eq("vehicule_id", id)
       .eq("statut", "ouverte")
       .order("date_limite")
@@ -87,9 +88,14 @@ export default async function FicheVehicule({
       .order("date_depense", { ascending: false })
       .returns<{ id: string; date_depense: string; libelle: string; montant: number; categorie: Categorie }[]>(),
   ]);
-  const { data: tousReleves } = await supabase.from("releves_km").select("kilometrage").eq("vehicule_id", id).returns<{ kilometrage: number }[]>();
+  const { data: tousReleves } = await supabase
+    .from("releves_km")
+    .select("kilometrage, releve_le")
+    .eq("vehicule_id", id)
+    .returns<{ kilometrage: number; releve_le: string }[]>();
   const aujourdhui = aujourdhuiBenin();
   const coutTotal = totalDepenses(depenses ?? []);
+  const kmEstime = kilometrageActuel(tousReleves ?? [], aujourdhui);
   const coutKm = coutParKm(coutTotal, (tousReleves ?? []).map((r) => r.kilometrage));
   if (!v) notFound();
 
@@ -126,6 +132,9 @@ export default async function FicheVehicule({
           <p className="text-sm text-gris">
             {dernier ? `Relevé le ${formaterDate(dernier.releve_le)}` : "Aucun relevé pour l'instant"}
           </p>
+          {kmEstime?.estime && (
+            <p className="text-sm font-semibold text-gris">Aujourd&apos;hui : environ {formaterKilometrage(kmEstime.kilometrage)} (estimation)</p>
+          )}
         </div>
         <div className="carte space-y-1">
           <p className="text-sm font-semibold text-gris">Véhicule</p>
@@ -162,7 +171,7 @@ export default async function FicheVehicule({
         {ouvertes && ouvertes.length > 0 ? (
           <div className="divide-y divide-bordure">
             {ouvertes.map((e) => (
-              <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} />
+              <LigneEcheance key={e.id} e={e} aujourdhui={aujourdhui} releves={tousReleves ?? []} />
             ))}
           </div>
         ) : (

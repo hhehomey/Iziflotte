@@ -37,7 +37,7 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Coût total par véhicule sur une période ; coût moyen au kilomètre quand le kilométrage le permet.
 - **Tests** : coût total, coût par kilomètre, dépenses hors ligne sans doublon.
 
-## Tranche 5 — Entretien et vidange
+## Tranche 5 — Entretien et vidange (faite le 19 décembre 2026)
 - Rappel par date **et** par kilométrage, le premier atteint déclenche.
 - Estimation du kilométrage entre deux relevés (usage moyen), toujours signalée comme estimation.
 - **Tests** : déclenchement par date, par kilomètres, estimation.

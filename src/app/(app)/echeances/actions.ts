@@ -7,6 +7,7 @@ import { lireMontantSaisi } from "@/lib/argent";
 import { estDateValide } from "@/lib/dates";
 import { validerEcheance, type TypeEcheance } from "@/lib/echeances";
 import { creerClientServeur } from "@/lib/supabase/server";
+import { lireKilometrage } from "@/lib/vehicules";
 
 export type EtatAction = { erreur?: string; message?: string };
 
@@ -18,6 +19,7 @@ function messageErreur(e: PostgrestError): string {
   if (m.includes("echeance_introuvable")) return "Échéance introuvable.";
   if (m.includes("date_paiement_invalide")) return "La date de paiement ne peut pas être dans le futur.";
   if (m.includes("prochaine_date_invalide")) return "La prochaine date limite semble incorrecte. Vérifiez l'année.";
+  if (m.includes("kilometrage_invalide")) return "Kilométrage invalide.";
   if (m.includes("montant_invalide") || e.code === "23514") return "Une des valeurs saisies n'est pas acceptée. Vérifiez le formulaire.";
   return "L'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez.";
 }
@@ -27,7 +29,7 @@ async function typesDuCompte() {
   const { data: compte } = await supabase.from("comptes").select("pays").maybeSingle<{ pays: string }>();
   const { data } = await supabase
     .from("types_echeance")
-    .select("code, libelle, periodicite_mois, aide")
+    .select("code, libelle, periodicite_mois, aide, intervalle_km")
     .eq("pays", compte?.pays ?? "BJ")
     .order("ordre")
     .returns<TypeEcheance[]>();
@@ -82,6 +84,10 @@ export async function renouvelerEcheance(id: string, vehiculeId: string, _: Etat
   const montant = montantTexte ? lireMontantSaisi(montantTexte) : null;
   if (montantTexte && montant === null) return { erreur: "Montant invalide : un nombre entier de FCFA, sans centimes." };
 
+  const kmTexte = String(donnees.get("kilometrage") ?? "").trim();
+  const kilometrage = kmTexte ? lireKilometrage(kmTexte) : null;
+  if (kmTexte && kilometrage === null) return { erreur: "Kilométrage invalide : un nombre entier de kilomètres." };
+
   const sansSuite = donnees.get("sans_suite") === "oui";
   const prochaine = String(donnees.get("prochaine_date") ?? "");
   if (!sansSuite && prochaine && !estDateValide(prochaine)) return { erreur: "Prochaine date limite invalide." };
@@ -93,6 +99,7 @@ export async function renouvelerEcheance(id: string, vehiculeId: string, _: Etat
     p_montant_paye: montant,
     p_prochaine_date: sansSuite || !prochaine ? null : prochaine,
     p_sans_suite: sansSuite,
+    p_kilometrage: kilometrage,
   });
   if (error) return { erreur: messageErreur(error) };
   rafraichir(vehiculeId);
