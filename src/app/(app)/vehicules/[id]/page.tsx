@@ -5,6 +5,7 @@ import { FormulaireReleve } from "@/components/formulaire-releve";
 import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance";
 import { StatutVehicule } from "@/components/statut-vehicule";
 import { formaterFCFA } from "@/lib/argent";
+import { CATEGORIES, coutParKm, totalDepenses, type Categorie } from "@/lib/depenses";
 import { aujourdhuiBenin, formaterDate } from "@/lib/dates";
 import { liensPhotos } from "@/lib/photos";
 import { creerClientServeur } from "@/lib/supabase/server";
@@ -79,10 +80,17 @@ export default async function FicheVehicule({
       .order("cloturee_le", { ascending: false })
       .limit(20)
       .returns<EcheanceCloturee[]>(),
-    supabase.from("depenses").select("montant").eq("vehicule_id", id).returns<{ montant: number }[]>(),
+    supabase
+      .from("depenses")
+      .select("id, date_depense, libelle, montant, categorie")
+      .eq("vehicule_id", id)
+      .order("date_depense", { ascending: false })
+      .returns<{ id: string; date_depense: string; libelle: string; montant: number; categorie: Categorie }[]>(),
   ]);
+  const { data: tousReleves } = await supabase.from("releves_km").select("kilometrage").eq("vehicule_id", id).returns<{ kilometrage: number }[]>();
   const aujourdhui = aujourdhuiBenin();
-  const coutTotal = (depenses ?? []).reduce((somme, d) => somme + d.montant, 0);
+  const coutTotal = totalDepenses(depenses ?? []);
+  const coutKm = coutParKm(coutTotal, (tousReleves ?? []).map((r) => r.kilometrage));
   if (!v) notFound();
 
   const lienPhoto = v.photo_chemin ? (await liensPhotos(supabase, [v.photo_chemin])).get(v.photo_chemin) : undefined;
@@ -163,11 +171,43 @@ export default async function FicheVehicule({
       </section>
 
       <section className="carte space-y-3">
-        <h2 className="text-xl font-bold">Dépenses et historique</h2>
-        <p>
-          <span className="text-sm font-semibold text-gris">Coût total enregistré : </span>
-          <span className="text-xl font-extrabold">{formaterFCFA(coutTotal)}</span>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Dépenses</h2>
+          {!archive && <Link href={`/depenses/nouvelle?vehicule=${v.id}`} className="bouton-secondaire">Ajouter une dépense</Link>}
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <div>
+            <p className="text-sm font-semibold text-gris">Coût total enregistré</p>
+            <p className="text-2xl font-extrabold">{formaterFCFA(coutTotal)}</p>
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-gris">Coût au kilomètre</p>
+            <p className="text-2xl font-extrabold">{coutKm !== null ? formaterFCFA(coutKm) : "—"}</p>
+            {coutKm === null && <p className="text-xs text-gris">Notez au moins deux kilométrages.</p>}
+          </div>
+        </div>
+        {depenses && depenses.length > 0 && (
+          <ul className="divide-y divide-bordure">
+            {depenses.slice(0, 5).map((d) => (
+              <li key={d.id}>
+                <Link href={`/depenses/${d.id}`} className="flex items-center justify-between gap-3 py-2 hover:bg-fond/60">
+                  <span className="min-w-0 truncate">
+                    <span className="font-semibold">{d.libelle}</span>
+                    <span className="text-gris"> · {formaterDate(d.date_depense)} · {CATEGORIES[d.categorie]}</span>
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold">{formaterFCFA(d.montant)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {depenses && depenses.length > 5 && (
+          <Link href={`/depenses?vehicule=${v.id}&periode=tout`} className="lien text-sm">Voir toutes les dépenses de ce véhicule</Link>
+        )}
+      </section>
+
+      <section className="carte space-y-3">
+        <h2 className="text-xl font-bold">Historique des échéances payées</h2>
         {historique && historique.length > 0 ? (
           <ul className="divide-y divide-bordure">
             {historique.map((h) => (

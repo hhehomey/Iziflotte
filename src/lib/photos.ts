@@ -14,6 +14,30 @@ export async function liensPhotos(supabase: SupabaseClient, chemins: (string | n
   return liens;
 }
 
+// Envoie une photo (déjà compressée dans le téléphone) dans le dossier privé de l'utilisateur connecté.
+// Le chemin est construit ici, jamais à partir d'une saisie. Renvoie null s'il n'y a pas de photo.
+export async function televerserPhoto(
+  supabase: SupabaseClient,
+  nomBase: string,
+  photo: FormDataEntryValue | null,
+): Promise<null | { chemin: string } | { erreur: string }> {
+  if (!(photo instanceof File) || photo.size === 0) return null;
+  if (!TYPES_ACCEPTES.includes(photo.type) || photo.size > TAILLE_MAX) {
+    return { erreur: "La photo n'a pas été enregistrée (format ou taille non acceptés)." };
+  }
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { erreur: "La photo n'a pas été enregistrée : reconnectez-vous." };
+  const extension = photo.type === "image/webp" ? "webp" : "jpg";
+  const chemin = `${data.user.id}/${nomBase}-${Date.now()}.${extension}`;
+  const { error } = await supabase.storage.from(SEAU_PHOTOS).upload(chemin, photo, { contentType: photo.type, upsert: false });
+  if (error) return { erreur: "La photo n'a pas pu être envoyée. Vérifiez votre connexion et réessayez." };
+  return { chemin };
+}
+
+export async function supprimerPhoto(supabase: SupabaseClient, chemin: string | null | undefined) {
+  if (chemin) await supabase.storage.from(SEAU_PHOTOS).remove([chemin]);
+}
+
 // Enregistre la photo (déjà compressée dans le téléphone) dans le dossier privé de l'utilisateur,
 // la rattache au véhicule et supprime l'ancienne. Renvoie un message d'erreur, ou null si tout va bien.
 export async function enregistrerPhotoVehicule(

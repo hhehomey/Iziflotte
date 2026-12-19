@@ -20,7 +20,7 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Palier gratuit : 1 véhicule actif, limite appliquée **dans la base** (pas seulement à l'écran).
 - **Tests** : limite du palier, archivage, isolation.
 
-## Tranche 2 — Échéances (faite le 19 décembre 2026, à tester en ligne)
+## Tranche 2 — Échéances (faite et validée en ligne le 19 décembre 2026)
 - Types par pays, valeurs par défaut du Bénin (assurance, taxes, visite technique, entretien, autre).
 - Échéance : type, date limite, montant prévu en FCFA (entier, facultatif), référence, document joint.
 - Statuts calculés : à jour, à venir (fenêtre d'alerte), en retard. Toujours écrits en toutes lettres.
@@ -28,10 +28,10 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Historique des renouvellements conservé.
 - **Tests** : calcul des statuts aux limites (veille, jour même, lendemain), périodicité, pas de double dépense.
 
-## Tranche 3 — Fiche véhicule
+## Tranche 3 — Fiche véhicule (faite le 19 décembre 2026)
 - Une page : échéances et statuts, dernier et prochain entretien, coût cumulé, historique des renouvellements, documents.
 
-## Tranche 4 — Dépenses
+## Tranche 4 — Dépenses (4a saisie, reçu et coûts : faite le 19 décembre 2026 ; 4b hors ligne : à faire)
 - Saisie : date, libellé, montant FCFA, catégorie (carburant, entretien, réparation, assurance, taxes, autre), véhicule, kilométrage, photo du justificatif (compressée avant envoi).
 - Saisie hors ligne (mécanisme d'IziChantier : page statique, IndexedDB, envoi au retour du réseau sans doublon).
 - Coût total par véhicule sur une période ; coût moyen au kilomètre quand le kilométrage le permet.

@@ -38,3 +38,10 @@
 - **Envoi** : compression dans le navigateur ; le serveur revérifie type et taille, construit lui-même le chemin à partir de l'utilisateur connecté (jamais à partir d'une saisie), et supprime l'ancienne photo au remplacement.
 - **Affichage** : liens signés valables une heure, créés côté serveur à chaque affichage.
 - **Tests** : 3 tests de base (seau privé, dossiers étanches entre comptes et visiteur anonyme, contrainte de chemin) ; compression vérifiée dans Chromium.
+
+## Tranche 4a — dépenses (19 décembre 2026)
+- **`depenses`** : ajout seulement sur ses propres véhicules ; date jamais dans le futur ; montant entier strictement positif.
+- **Dépense issue d'une échéance payée** : figée (modification et suppression refusées par la RLS), elle se consulte depuis l'échéance.
+- **Justificatif** : photo compressée dans le téléphone, rangée dans le dossier privé de l'utilisateur ; chemin construit côté serveur ; contrainte « dossier du propriétaire » dans la base ; ancienne photo supprimée au remplacement ; photo envoyée supprimée si l'enregistrement échoue.
+- **Doublons** : `cle_client` créée dans le navigateur, unique par compte (index partiel) : un double envoi n'enregistre qu'une dépense. Prépare la saisie hors ligne (tranche 4b).
+- **Tests** : 6 tests de base (dépense libre, refus des valeurs invalides, doublon, dépense figée, justificatif, isolation) et 6 tests de calcul (périodes, total, coût au kilomètre sans chiffre inventé).
