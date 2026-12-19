@@ -58,6 +58,8 @@ export async function middleware(requete: NextRequest) {
 }
 
 export const config = {
+  // Environnement Node.js complet (et non « Edge ») : la bibliothèque Supabase y fonctionne sans restriction.
+  runtime: "nodejs",
   // Tout sauf les fichiers statiques, les icônes et le manifeste.
   matcher: [
     "/((?!_next/static|_next/image|icons/|icon\\.svg|apple-icon\\.png|manifest\\.webmanifest|opengraph-image|logo|.*\\.(?:png|svg|jpg|jpeg|webp|ico)$).*)",
