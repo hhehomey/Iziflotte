@@ -68,6 +68,7 @@ export const PERIODES = {
   mois_precedent: "Le mois dernier",
   trois_mois: "Les 3 derniers mois",
   annee: "Cette année",
+  annee_precedente: "L'an dernier",
   tout: "Depuis le début",
 } as const;
 
@@ -87,6 +88,10 @@ export function bornesPeriode(periode: Periode, aujourdhui: string): { debut: st
       return { debut: ajouterMois(debutMois, -2), fin: aujourdhui };
     case "annee":
       return { debut: `${aujourdhui.slice(0, 4)}-01-01`, fin: aujourdhui };
+    case "annee_precedente": {
+      const an = Number(aujourdhui.slice(0, 4)) - 1;
+      return { debut: `${an}-01-01`, fin: `${an}-12-31` };
+    }
     case "tout":
       return { debut: null, fin: null };
   }

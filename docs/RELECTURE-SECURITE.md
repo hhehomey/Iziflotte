@@ -84,3 +84,11 @@
 - **`enregistrerDocument`** vérifie en plus, avec la RLS, que l'échéance demandée appartient à l'utilisateur et au véhicule choisi.
 - **Tableau de bord** : lectures seulement, sous RLS ; échéances des véhicules archivés exclues. Calculs d'argent en entiers (refus d'un montant non entier), testés : prévision par véhicule (bornes, retards à part, montants inconnus jamais comptés pour zéro, somme égale à la prévision globale), coût du mois.
 - **Tests** : 3 tests de base (même véhicule, autre compte, détachement à la suppression, changement de véhicule bloqué), 5 tests de calcul.
+
+## Tranche 9 — export CSV des dépenses (20 décembre 2026)
+- **`/depenses/export`** : réservé à l'utilisateur connecté (401 sinon) ; lecture sous RLS, donc seulement ses dépenses ; filtre véhicule accepté seulement s'il a la forme d'un identifiant.
+- **Injection de formules** dans Excel neutralisée : toute cellule texte commençant par `=`, `+`, `-`, `@`, tabulation ou retour chariot est préfixée d'une apostrophe ; guillemets et points-virgules échappés.
+- **Montants** : entiers FCFA, refus d'un montant non entier (test). Toutes les lignes exportées (pages de 1 000), pas de troncature.
+- **Liste des dépenses** : le total ne dépend plus de la limite d'affichage (avant : 500 lignes maximum, total faux au-delà) ; 200 lignes affichées, total et export complets.
+- `cache-control: private, no-store` sur le fichier.
+- **Tests** : 8 tests (BOM, séparateur, format des dates et montants, guillemets, retours à la ligne, injection, export vide, période « l'an dernier »).

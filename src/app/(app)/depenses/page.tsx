@@ -29,16 +29,31 @@ export default async function PageDepenses({
   const { data: vehicules } = await supabase.from("vehicules").select("id, nom").order("nom");
   const vehiculeChoisi = vehicules?.find((v) => v.id === vehicule)?.id;
 
-  let requete = supabase
-    .from("depenses")
-    .select("id, date_depense, libelle, montant, categorie, vehicule:vehicules(nom)")
-    .order("date_depense", { ascending: false })
-    .order("cree_le", { ascending: false })
-    .limit(500);
-  if (debut) requete = requete.gte("date_depense", debut);
-  if (fin) requete = requete.lte("date_depense", fin);
-  if (vehiculeChoisi) requete = requete.eq("vehicule_id", vehiculeChoisi);
-  const { data: depenses, error } = await requete.returns<Ligne[]>();
+  // Toutes les dépenses de la période (par pages de 1 000) : le total doit être exact, même au-delà de l'affichage.
+  const toutes: Ligne[] = [];
+  let error = false;
+  for (let page = 0; page < 50; page++) {
+    let requete = supabase
+      .from("depenses")
+      .select("id, date_depense, libelle, montant, categorie, vehicule:vehicules(nom)")
+      .order("date_depense", { ascending: false })
+      .order("cree_le", { ascending: false })
+      .order("id")
+      .range(page * 1000, page * 1000 + 999);
+    if (debut) requete = requete.gte("date_depense", debut);
+    if (fin) requete = requete.lte("date_depense", fin);
+    if (vehiculeChoisi) requete = requete.eq("vehicule_id", vehiculeChoisi);
+    const r = await requete.returns<Ligne[]>();
+    if (r.error) {
+      error = true;
+      break;
+    }
+    toutes.push(...r.data);
+    if (r.data.length < 1000) break;
+  }
+  const depenses = error ? null : toutes;
+  const AFFICHEES = 200;
+  const lienExport = `/depenses/export?periode=${periode}${vehiculeChoisi ? `&vehicule=${vehiculeChoisi}` : ""}`;
 
   const total = totalDepenses(depenses ?? []);
   const parCategorie = Object.keys(CATEGORIES)
@@ -83,6 +98,11 @@ export default async function PageDepenses({
       <section className="carte">
         <p className="text-sm font-semibold text-gris">Total · {PERIODES[periode].toLowerCase()}</p>
         <p className="mt-1 text-4xl font-extrabold">{formaterFCFA(total)}</p>
+        {depenses && depenses.length > 0 && (
+          <a href={lienExport} download className="bouton-secondaire mt-3 inline-flex w-auto">
+            Télécharger pour Excel (CSV)
+          </a>
+        )}
         {parCategorie.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2 text-sm">
             {parCategorie.map((x) => (
@@ -103,7 +123,7 @@ export default async function PageDepenses({
 
       {depenses && depenses.length > 0 && (
         <ul className="carte divide-y divide-bordure">
-          {depenses.map((d) => (
+          {depenses.slice(0, AFFICHEES).map((d) => (
             <li key={d.id}>
               <Link href={`/depenses/${d.id}`} className="flex items-start justify-between gap-3 py-3 hover:bg-fond/60">
                 <div className="min-w-0">
@@ -117,6 +137,11 @@ export default async function PageDepenses({
             </li>
           ))}
         </ul>
+      )}
+      {depenses && depenses.length > AFFICHEES && (
+        <p className="text-sm text-gris">
+          Les {AFFICHEES} plus récentes sont affichées sur {depenses.length}. Le total et le fichier CSV les comptent toutes.
+        </p>
       )}
     </div>
   );

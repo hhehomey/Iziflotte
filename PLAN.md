@@ -61,9 +61,10 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - **Tests** : bornes des périodes, retards, montants inconnus.
 - Fait : accueil avec retards, à venir, dépensé ce mois-ci, argent à prévoir (global et par véhicule), véhicules à surveiller (panne, retards, échéances proches) ; « Argent à prévoir » aussi sur la fiche véhicule.
 
-## Tranche 9 — Export CSV des dépenses
+## Tranche 9 — Export CSV des dépenses (codée le 20 décembre 2026)
 - Période choisie ; colonnes date, véhicule, immatriculation, catégorie, libellé, montant FCFA ; point-virgule, UTF-8 avec BOM.
 - **Tests** : contenu et encodage, isolation.
+- Fait : bouton « Télécharger pour Excel (CSV) » sur la page Dépenses (période et véhicule choisis), dates au format JJ/MM/AAAA, protection contre les formules, nouvelle période « L'an dernier » ; total de la liste désormais exact au-delà de 500 dépenses.
 
 ## Tranche 10 — Rapport mensuel
 - E-mail au gestionnaire : échéances du mois à venir, retards, coûts du mois par véhicule. Même règle de non-doublon.
