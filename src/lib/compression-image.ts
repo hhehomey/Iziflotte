@@ -28,9 +28,9 @@ async function lireImage(fichier: File): Promise<{ source: CanvasImageSource; la
   return { source: img, largeur: img.naturalWidth, hauteur: img.naturalHeight, liberer: () => URL.revokeObjectURL(url) };
 }
 
-export async function compresserPhoto(fichier: File): Promise<File> {
+export async function compresserPhoto(fichier: File, coteMax = COTE_MAX, qualite = QUALITE): Promise<File> {
   const image = await lireImage(fichier);
-  const { largeur, hauteur } = dimensionsReduites(image.largeur, image.hauteur);
+  const { largeur, hauteur } = dimensionsReduites(image.largeur, image.hauteur, coteMax);
   const canevas = document.createElement("canvas");
   canevas.width = largeur;
   canevas.height = hauteur;
@@ -38,7 +38,7 @@ export async function compresserPhoto(fichier: File): Promise<File> {
   if (!contexte) throw new Error("compression_impossible");
   contexte.drawImage(image.source, 0, 0, largeur, hauteur);
   image.liberer();
-  const blob = await new Promise<Blob | null>((ok) => canevas.toBlob(ok, "image/jpeg", QUALITE));
+  const blob = await new Promise<Blob | null>((ok) => canevas.toBlob(ok, "image/jpeg", qualite));
   if (!blob) throw new Error("compression_impossible");
   return new File([blob], "photo.jpg", { type: "image/jpeg" });
 }

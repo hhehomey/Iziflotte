@@ -68,3 +68,13 @@
 - **Secrets** : `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` en variables d'environnement Vercel uniquement, jamais préfixées `NEXT_PUBLIC_`.
 - **Tests** : 4 tests de base (non-doublon, lecture seule, isolation, réglages), 9 sur le calcul des alertes, 5 sur la tâche (un e-mail par compte, relance sans doublon, exécutions simultanées, échec d'envoi, vidange estimée).
 - **Test d'isolation** (`scripts/test-isolation.mjs`) : à relancer après la migration 0009.
+
+## Tranche 7 — coffre de documents (20 décembre 2026)
+- **Stockage `documents` privé**, 50 Mo, types limités (PDF, JPEG, PNG, WebP, HEIC). Politiques sur `storage.objects` : lecture, ajout et suppression seulement dans le dossier `<id utilisateur>/` ; **aucun remplacement** d'un fichier existant (pas de politique de mise à jour, `x-upsert: false`).
+- **Envoi** : directement du téléphone vers Supabase (protocole TUS, morceaux de 6 Mo) avec la session de l'utilisateur et la clé publique ; les règles du stockage s'appliquent. Chemin `<utilisateur>/<véhicule>/<uuid>.<ext>` construit à partir d'identifiants, jamais d'un nom de fichier saisi.
+- **Enregistrement** (`enregistrerDocument`) : vérifie que le chemin est dans le dossier de l'utilisateur connecté et du véhicule, lit **la taille et le type réels dans le stockage** (pas ceux annoncés par le navigateur), supprime le fichier s'il est refusé ou si l'enregistrement échoue.
+- **Table `documents`** : RLS ; ajout seulement sur ses propres véhicules ; contrainte « fichier dans le dossier du propriétaire et du véhicule » ; seuls titre, catégorie et date se modifient (droits par colonne) ; un véhicule avec documents ne se supprime pas.
+- **Ouverture** : `/documents/<id>/ouvrir` vérifie l'accès par la RLS puis redirige vers un lien signé de **2 minutes**, créé au clic (`no-store`, `no-referrer`).
+- **Suppression** : la ligne puis le fichier.
+- **Tests** : 7 tests de base (stockage privé, dossiers, chemins piégés, véhicule d'un autre compte, isolation, droits par colonne, taille et type), 4 tests de calcul ; reprise après coupure vérifiée contre un serveur TUS local (connexion coupée au milieu d'un envoi de 14 Mo : reprise et fichier complet).
+- **Test d'isolation** : table `documents` ajoutée au script ; à relancer après la migration 0010.

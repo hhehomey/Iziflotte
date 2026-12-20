@@ -52,3 +52,8 @@ La même application sert la vitrine : le domaine racine `iziflotte.com` (et `ww
    - `CRON_SECRET` : une longue phrase inventée (au moins 16 caractères, par exemple 40 lettres et chiffres au hasard).
    Puis redéployer.
 5. La tâche tourne chaque jour à **7 h (heure du Bénin)**, déclarée dans `vercel.json`. Vercel > Settings > Cron Jobs permet de la lancer à la main (« Run ») pour tester.
+
+## 8. Coffre de documents
+1. **Supabase > SQL Editor** : exécuter `supabase/migrations/0010_documents.sql` (crée la table et le stockage privé « documents »).
+2. **Supabase > Storage > Settings** : vérifier que la limite globale de taille de fichier est d'au moins **50 MB** (c'est le maximum de l'offre gratuite).
+3. Rien à régler dans Vercel : les fichiers partent directement du téléphone vers Supabase, avec reprise après coupure.

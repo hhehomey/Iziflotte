@@ -49,9 +49,11 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - **Tests** : calcul des dates d'envoi, non-doublon, isolation (un e-mail ne contient jamais les données d'un autre compte).
 - Fait : un seul e-mail récapitulatif par gestionnaire et par jour (7 h, heure du Bénin, Vercel Cron), page Réglages (délais au choix, arrêt des e-mails, dernières alertes envoyées), alerte vidange à moins de 500 km puis au dépassement.
 
-## Tranche 7 — Coffre de documents
+## Tranche 7 — Coffre de documents (codée le 20 décembre 2026, à mettre en service : migration 0010)
 - Catégories : carte grise, assurance, visite technique, reçus de taxes, factures d'entretien, autres.
 - PDF ou photos, 50 Mo maximum, stockage privé, envoi avec reprise après coupure (TUS), ouverture par lien temporaire.
+- Fait : page Documents (par catégorie, filtre par véhicule), ajout avec barre de progression et reprise automatique, photos lourdes réduites à 2000 px dans le téléphone, section Documents sur la fiche véhicule, suppression confirmée.
+- Reste à décider : joindre un document à une échéance (prévu dans CLAUDE.md, pas encore à l'écran).
 
 ## Tranche 8 — Tableau de bord et prévision de trésorerie
 - Échéances en retard et à venir, coût du mois, véhicules à surveiller.

@@ -17,6 +17,7 @@ const TABLES = {
   echeances: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
   depenses: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
   alertes_envoyees: { proprietaire: "proprietaire", modification: { palier: "j1" } },
+  documents: { proprietaire: "proprietaire", modification: { titre: "test isolation" } },
 };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

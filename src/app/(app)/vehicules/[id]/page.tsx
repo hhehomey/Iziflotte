@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BoutonAction } from "@/components/bouton-action";
 import { FormulaireReleve } from "@/components/formulaire-releve";
 import { LigneEcheance, type EcheanceOuverte } from "@/components/ligne-echeance";
+import { ListeDocuments, type DocumentLigne } from "@/components/liste-documents";
 import { StatutVehicule } from "@/components/statut-vehicule";
 import { formaterFCFA } from "@/lib/argent";
 import { CATEGORIES, coutParKm, totalDepenses, type Categorie } from "@/lib/depenses";
@@ -88,11 +89,15 @@ export default async function FicheVehicule({
       .order("date_depense", { ascending: false })
       .returns<{ id: string; date_depense: string; libelle: string; montant: number; categorie: Categorie }[]>(),
   ]);
-  const { data: tousReleves } = await supabase
-    .from("releves_km")
-    .select("kilometrage, releve_le")
-    .eq("vehicule_id", id)
-    .returns<{ kilometrage: number; releve_le: string }[]>();
+  const [{ data: tousReleves }, { data: documents }] = await Promise.all([
+    supabase.from("releves_km").select("kilometrage, releve_le").eq("vehicule_id", id).returns<{ kilometrage: number; releve_le: string }[]>(),
+    supabase
+      .from("documents")
+      .select("id, titre, categorie, type_mime, taille, date_document, cree_le")
+      .eq("vehicule_id", id)
+      .order("cree_le", { ascending: false })
+      .returns<DocumentLigne[]>(),
+  ]);
   const aujourdhui = aujourdhuiBenin();
   const coutTotal = totalDepenses(depenses ?? []);
   const kmEstime = kilometrageActuel(tousReleves ?? [], aujourdhui);
@@ -212,6 +217,25 @@ export default async function FicheVehicule({
         )}
         {depenses && depenses.length > 5 && (
           <Link href={`/depenses?vehicule=${v.id}&periode=tout`} className="lien text-sm">Voir toutes les dépenses de ce véhicule</Link>
+        )}
+      </section>
+
+      <section className="carte space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Documents</h2>
+          {!archive && <Link href={`/documents/nouveau?vehicule=${v.id}`} className="bouton-secondaire">Ajouter un document</Link>}
+        </div>
+        {documents && documents.length > 0 ? (
+          <>
+            <ListeDocuments documents={documents.slice(0, 5)} />
+            {documents.length > 5 && (
+              <Link href={`/documents?vehicule=${v.id}`} className="lien text-sm">
+                Voir les {documents.length} documents
+              </Link>
+            )}
+          </>
+        ) : (
+          <p className="text-gris">Carte grise, attestation d&apos;assurance, reçus : rangez-les ici pour les avoir toujours sur vous.</p>
         )}
       </section>
 
