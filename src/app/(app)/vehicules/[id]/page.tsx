@@ -7,6 +7,7 @@ import { ListeDocuments, type DocumentLigne } from "@/components/liste-documents
 import { StatutVehicule } from "@/components/statut-vehicule";
 import { formaterFCFA } from "@/lib/argent";
 import { CATEGORIES, coutParKm, totalDepenses, type Categorie } from "@/lib/depenses";
+import { prevoirTresorerie } from "@/lib/echeances";
 import { aujourdhuiBenin, formaterDate } from "@/lib/dates";
 import { kilometrageActuel } from "@/lib/kilometrage";
 import { liensPhotos } from "@/lib/photos";
@@ -93,11 +94,12 @@ export default async function FicheVehicule({
     supabase.from("releves_km").select("kilometrage, releve_le").eq("vehicule_id", id).returns<{ kilometrage: number; releve_le: string }[]>(),
     supabase
       .from("documents")
-      .select("id, titre, categorie, type_mime, taille, date_document, cree_le")
+      .select("id, titre, categorie, type_mime, taille, date_document, cree_le, echeance_id")
       .eq("vehicule_id", id)
       .order("cree_le", { ascending: false })
-      .returns<DocumentLigne[]>(),
+      .returns<(DocumentLigne & { echeance_id: string | null })[]>(),
   ]);
+  const justificatif = new Map((documents ?? []).filter((d) => d.echeance_id).map((d) => [d.echeance_id!, d.id]));
   const aujourdhui = aujourdhuiBenin();
   const coutTotal = totalDepenses(depenses ?? []);
   const kmEstime = kilometrageActuel(tousReleves ?? [], aujourdhui);
@@ -184,6 +186,32 @@ export default async function FicheVehicule({
         )}
       </section>
 
+      {ouvertes && ouvertes.length > 0 && (() => {
+        const p = prevoirTresorerie(ouvertes, aujourdhui);
+        const cases = [
+          ...(p.retard.nombre ? [{ titre: "En retard", total: p.retard.total, inconnus: p.retard.montantsInconnus, retard: true }] : []),
+          ...p.horizons.map((h) => ({ titre: `D'ici ${h.jours} jours`, total: h.total, inconnus: h.montantsInconnus, retard: false })),
+        ];
+        return (
+          <section className="carte space-y-3">
+            <h2 className="text-xl font-bold">Argent à prévoir</h2>
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+              {cases.map((c) => (
+                <div key={c.titre}>
+                  <p className={`text-sm font-semibold ${c.retard ? "text-statut-retard" : "text-gris"}`}>{c.titre}</p>
+                  <p className="text-xl font-extrabold">{formaterFCFA(c.total)}</p>
+                  {c.inconnus > 0 && (
+                    <p className="text-xs font-semibold text-statut-bientot">
+                      + {c.inconnus} montant{c.inconnus > 1 ? "s" : ""} inconnu{c.inconnus > 1 ? "s" : ""}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
+
       <section className="carte space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-bold">Dépenses</h2>
@@ -249,6 +277,7 @@ export default async function FicheVehicule({
                   <span>
                     <span className="font-semibold">{h.libelle}</span>
                     <span className="text-gris"> · payée le {formaterDate(h.cloturee_le)}</span>
+                    {justificatif.has(h.id) && <span className="text-gris"> · justificatif joint</span>}
                   </span>
                   <span className="text-sm font-semibold">{h.montant_paye ? formaterFCFA(h.montant_paye) : "—"}</span>
                 </Link>

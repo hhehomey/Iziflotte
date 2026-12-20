@@ -71,3 +71,35 @@ describe("coffre de documents", () => {
     expect((await enTantQue(db, A, "delete from storage.objects returning name")).rows).toHaveLength(1);
   });
 });
+
+describe("document joint à une échéance", () => {
+  const G = "33333333-3333-4333-8333-333333333333";
+  const echeance = async (qui: string, vehicule: string) =>
+    (await enTantQue<{ id: string }>(db, qui, "insert into public.echeances (vehicule_id, type_code, libelle, date_limite) values ($1, 'assurance', 'Assurance', '2027-01-31') returning id", [vehicule])).rows[0].id;
+
+  it("se rattache à une échéance du même véhicule, jamais d'un autre", async () => {
+    const eA = await echeance(A, vA);
+    const eB = await echeance(B, vB);
+    const vA2 = (await enTantQue<{ id: string }>(db, A, "insert into public.vehicules (nom, immatriculation) values ('Rav4', 'CD 9012 RB') returning id")).rows[0].id;
+    const eA2 = await echeance(A, vA2);
+    await ajouter(A, vA, `${A}/${vA}/${F}.pdf`, "returning id");
+    await enTantQue(db, A, "update public.documents set echeance_id = $1", [eA]);
+    await expect(enTantQue(db, A, "update public.documents set echeance_id = $1", [eB])).rejects.toThrow(); // échéance d'un autre compte
+    await expect(enTantQue(db, A, "update public.documents set echeance_id = $1", [eA2])).rejects.toThrow(); // autre véhicule
+    await enTantQue(db, A, "update public.documents set echeance_id = null");
+  });
+
+  it("supprimer l'échéance détache le document sans le supprimer", async () => {
+    const eA = await echeance(A, vA);
+    await enTantQue(db, A, `insert into public.documents (vehicule_id, echeance_id, categorie, titre, chemin, type_mime, taille) values ($1, $2, 'assurance', 'Attestation', $3, 'application/pdf', 1000)`, [vA, eA, `${A}/${vA}/${G}.pdf`]);
+    await enTantQue(db, A, "delete from public.echeances where id = $1", [eA]);
+    expect((await enTantQue(db, A, "select echeance_id, vehicule_id from public.documents")).rows).toEqual([{ echeance_id: null, vehicule_id: vA }]);
+  });
+
+  it("une échéance avec document ne change pas de véhicule", async () => {
+    const eA = await echeance(A, vA);
+    const vA2 = (await enTantQue<{ id: string }>(db, A, "insert into public.vehicules (nom, immatriculation) values ('Rav4', 'CD 9012 RB') returning id")).rows[0].id;
+    await enTantQue(db, A, `insert into public.documents (vehicule_id, echeance_id, categorie, titre, chemin, type_mime, taille) values ($1, $2, 'assurance', 'Attestation', $3, 'application/pdf', 1000)`, [vA, eA, `${A}/${vA}/${G}.pdf`]);
+    await expect(enTantQue(db, A, "update public.echeances set vehicule_id = $1 where id = $2", [vA2, eA])).rejects.toThrow();
+  });
+});

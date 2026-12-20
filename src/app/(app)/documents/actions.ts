@@ -16,11 +16,13 @@ export async function enregistrerDocument(saisie: {
   titre: string;
   date_document: string;
   chemin: string;
+  echeance_id?: string;
 }): Promise<ResultatDocument> {
   const titre = validerTitre(saisie.titre ?? "");
   if (!titre) return { erreur: "Donnez un titre au document (120 caractères maximum)." };
   if (!estCategorie(saisie.categorie)) return { erreur: "Choisissez une catégorie." };
   if (!estUuid(saisie.vehicule_id)) return { erreur: "Choisissez un véhicule." };
+  const echeanceId = saisie.echeance_id && estUuid(saisie.echeance_id) ? saisie.echeance_id : null;
   const date = (saisie.date_document ?? "").trim();
   if (date && (!estDateValide(date) || date > aujourdhuiBenin())) return { erreur: "Date du document invalide (pas dans le futur)." };
 
@@ -44,9 +46,17 @@ export async function enregistrerDocument(saisie: {
     return { erreur: "Ce fichier n'est pas accepté (PDF ou photo, 50 Mo maximum)." };
   }
 
+  if (echeanceId) {
+    const { data: ech } = await supabase.from("echeances").select("vehicule_id").eq("id", echeanceId).maybeSingle<{ vehicule_id: string }>();
+    if (ech?.vehicule_id !== saisie.vehicule_id) {
+      await supabase.storage.from("documents").remove([saisie.chemin]);
+      return { erreur: "Cette échéance ne concerne pas ce véhicule." };
+    }
+  }
+
   const { data, error } = await supabase
     .from("documents")
-    .insert({ vehicule_id: saisie.vehicule_id, categorie: saisie.categorie, titre, date_document: date || null, chemin: saisie.chemin, type_mime: typeMime, taille })
+    .insert({ vehicule_id: saisie.vehicule_id, echeance_id: echeanceId, categorie: saisie.categorie, titre, date_document: date || null, chemin: saisie.chemin, type_mime: typeMime, taille })
     .select("id")
     .single();
   if (error) {
@@ -56,6 +66,7 @@ export async function enregistrerDocument(saisie: {
   }
   revalidatePath("/documents");
   revalidatePath(`/vehicules/${saisie.vehicule_id}`);
+  if (echeanceId) revalidatePath(`/echeances/${echeanceId}`);
   return { id: data.id };
 }
 
@@ -69,4 +80,24 @@ export async function supprimerDocument(id: string, _etat: { erreur?: string }):
   }
   revalidatePath("/documents");
   redirect(data ? `/documents?vehicule=${data.vehicule_id}` : "/documents");
+}
+
+// Rattacher un document déjà enregistré à une échéance, ou l'en détacher.
+export async function rattacherDocument(echeanceId: string, _etat: { erreur?: string; message?: string }, donnees: FormData): Promise<{ erreur?: string; message?: string }> {
+  const documentId = String(donnees.get("document_id") ?? "");
+  if (!estUuid(echeanceId) || !estUuid(documentId)) return { erreur: "Choisissez un document." };
+  const supabase = await creerClientServeur();
+  const { error, count } = await supabase.from("documents").update({ echeance_id: echeanceId }, { count: "exact" }).eq("id", documentId);
+  if (error || !count) return { erreur: "Ce document ne peut pas être joint à cette échéance (il doit concerner le même véhicule)." };
+  revalidatePath(`/echeances/${echeanceId}`);
+  return { message: "Document joint." };
+}
+
+export async function detacherDocument(documentId: string, echeanceId: string, _etat: { erreur?: string }): Promise<{ erreur?: string; message?: string }> {
+  if (!estUuid(documentId)) return { erreur: "Document introuvable." };
+  const supabase = await creerClientServeur();
+  const { error } = await supabase.from("documents").update({ echeance_id: null }).eq("id", documentId).eq("echeance_id", echeanceId);
+  if (error) return { erreur: "L'opération n'a pas abouti. Réessayez." };
+  revalidatePath(`/echeances/${echeanceId}`);
+  return { message: "Document détaché : il reste dans le coffre du véhicule." };
 }

@@ -20,6 +20,7 @@ function messageErreur(e: PostgrestError): string {
   if (m.includes("date_paiement_invalide")) return "La date de paiement ne peut pas être dans le futur.";
   if (m.includes("prochaine_date_invalide")) return "La prochaine date limite semble incorrecte. Vérifiez l'année.";
   if (m.includes("kilometrage_invalide")) return "Kilométrage invalide.";
+  if (e.code === "23503" && m.includes("documents_echeance_meme_vehicule")) return "Un document est joint à cette échéance : détachez-le avant de changer de véhicule.";
   if (m.includes("montant_invalide") || e.code === "23514") return "Une des valeurs saisies n'est pas acceptée. Vérifiez le formulaire.";
   return "L'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez.";
 }

@@ -57,3 +57,4 @@ La même application sert la vitrine : le domaine racine `iziflotte.com` (et `ww
 1. **Supabase > SQL Editor** : exécuter `supabase/migrations/0010_documents.sql` (crée la table et le stockage privé « documents »).
 2. **Supabase > Storage > Settings** : vérifier que la limite globale de taille de fichier est d'au moins **50 MB** (c'est le maximum de l'offre gratuite).
 3. Rien à régler dans Vercel : les fichiers partent directement du téléphone vers Supabase, avec reprise après coupure.
+4. Puis exécuter `supabase/migrations/0011_document_echeance.sql` (document joint à une échéance).

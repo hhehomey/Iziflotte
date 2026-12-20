@@ -25,7 +25,19 @@ const MESSAGES: Record<string, string> = {
   reseau: "L'envoi n'a pas pu se terminer. Choisissez à nouveau le même fichier : il reprendra où il s'était arrêté.",
 };
 
-export function FormulaireDocument({ utilisateur, vehicules, vehiculeInitial, categorieInitiale }: { utilisateur: string; vehicules: Vehicule[]; vehiculeInitial?: string; categorieInitiale?: string }) {
+export function FormulaireDocument({
+  utilisateur,
+  vehicules,
+  vehiculeInitial,
+  categorieInitiale,
+  echeance,
+}: {
+  utilisateur: string;
+  vehicules: Vehicule[];
+  vehiculeInitial?: string;
+  categorieInitiale?: string;
+  echeance?: { id: string; libelle: string };
+}) {
   const router = useRouter();
   const [vehicule, setVehicule] = useState(vehiculeInitial ?? (vehicules.length === 1 ? vehicules[0].id : ""));
   const [categorie, setCategorie] = useState(categorieInitiale ?? "carte_grise");
@@ -99,9 +111,9 @@ export function FormulaireDocument({ utilisateur, vehicules, vehiculeInitial, ca
       );
 
       setEtape("enregistrement");
-      const r = await enregistrerDocument({ vehicule_id: vehicule, categorie, titre, date_document: dateDocument, chemin: cheminFinal });
+      const r = await enregistrerDocument({ vehicule_id: vehicule, categorie, titre, date_document: dateDocument, chemin: cheminFinal, echeance_id: echeance?.id });
       if (r.erreur) throw new Error(r.erreur);
-      router.push(`/documents?vehicule=${vehicule}&ajoute=1`);
+      router.push(echeance ? `/echeances/${echeance.id}?document=1` : `/documents?vehicule=${vehicule}&ajoute=1`);
       router.refresh();
     } catch (err) {
       const code = err instanceof Error ? err.message : "reseau";
@@ -113,11 +125,16 @@ export function FormulaireDocument({ utilisateur, vehicules, vehiculeInitial, ca
 
   return (
     <form onSubmit={envoyer} className="space-y-4" noValidate>
+      {echeance && (
+        <p className="rounded-2xl bg-fond p-3 text-sm">
+          Ce document sera joint à l&apos;échéance <strong>{echeance.libelle}</strong>.
+        </p>
+      )}
       <div>
         <label htmlFor="vehicule" className="etiquette">
           Véhicule
         </label>
-        <select id="vehicule" className="champ" value={vehicule} onChange={(e) => setVehicule(e.target.value)} disabled={occupe}>
+        <select id="vehicule" className="champ" value={vehicule} onChange={(e) => setVehicule(e.target.value)} disabled={occupe || Boolean(echeance)}>
           <option value="">Choisir…</option>
           {vehicules.map((v) => (
             <option key={v.id} value={v.id}>

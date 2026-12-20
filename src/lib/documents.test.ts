@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cheminDocument, formaterTaille, libelleCategorie, typeFichier, validerTitre, verifierFichier } from "./documents";
+import { categoriePourEcheance, cheminDocument, formaterTaille, libelleCategorie, typeFichier, validerTitre, verifierFichier } from "./documents";
 
 const U = "00000000-0000-4000-8000-00000000000a";
 const V = "11111111-1111-4111-8111-111111111111";
@@ -36,5 +36,11 @@ describe("adresse d'envoi avec reprise", async () => {
   it("utilise l'adresse de stockage directe de Supabase", () => {
     expect(adresseTus("https://pdhiizviinubxwxbjjnt.supabase.co")).toBe("https://pdhiizviinubxwxbjjnt.storage.supabase.co/storage/v1/upload/resumable");
     expect(adresseTus("http://localhost:54321")).toBe("http://localhost:54321/storage/v1/upload/resumable");
+  });
+});
+
+describe("catégorie proposée pour une échéance", () => {
+  it("assurance, TVM, visite, vidange, autre", () => {
+    expect(["assurance", "tvm", "visite_technique", "vidange", "autre"].map(categoriePourEcheance)).toEqual(["assurance", "recu_taxe", "visite_technique", "facture_entretien", "autre"]);
   });
 });

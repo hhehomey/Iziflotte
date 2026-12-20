@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BoutonAction } from "@/components/bouton-action";
+import { FormulaireRattacher } from "@/components/formulaire-rattacher";
 import { FormulaireRenouvellement } from "@/components/formulaire-renouvellement";
+import { ListeDocuments, type DocumentLigne } from "@/components/liste-documents";
 import { StatutEcheanceBadge } from "@/components/statut-echeance";
 import { formaterFCFA } from "@/lib/argent";
 import { ajouterMois, aujourdhuiBenin, formaterDate } from "@/lib/dates";
@@ -11,6 +13,7 @@ import { texteKilometrique } from "@/lib/kilometrage";
 import { formaterKilometrage } from "@/lib/vehicules";
 import { creerClientServeur } from "@/lib/supabase/server";
 import { renouvelerEcheance, supprimerEcheance } from "../actions";
+import { detacherDocument, rattacherDocument } from "../../documents/actions";
 
 export const metadata = { title: "Échéance" };
 
@@ -32,8 +35,9 @@ type Echeance = {
   vehicule: { nom: string; immatriculation: string } | null;
 };
 
-export default async function PageEcheance({ params }: { params: Promise<{ id: string }> }) {
+export default async function PageEcheance({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ document?: string }> }) {
   const { id } = await params;
+  const { document: documentAjoute } = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const supabase = await creerClientServeur();
   const { data: e } = await supabase
@@ -45,11 +49,17 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
 
   const aujourdhui = aujourdhuiBenin();
   const ouverte = e.statut === "ouverte";
-  const { data: releves } = await supabase
-    .from("releves_km")
-    .select("kilometrage, releve_le")
-    .eq("vehicule_id", e.vehicule_id)
-    .returns<{ kilometrage: number; releve_le: string }[]>();
+  const [{ data: releves }, { data: docsVehicule }] = await Promise.all([
+    supabase.from("releves_km").select("kilometrage, releve_le").eq("vehicule_id", e.vehicule_id).returns<{ kilometrage: number; releve_le: string }[]>(),
+    supabase
+      .from("documents")
+      .select("id, titre, categorie, type_mime, taille, date_document, cree_le, echeance_id")
+      .eq("vehicule_id", e.vehicule_id)
+      .order("cree_le", { ascending: false })
+      .returns<(DocumentLigne & { echeance_id: string | null })[]>(),
+  ]);
+  const joints = (docsVehicule ?? []).filter((d) => d.echeance_id === e.id);
+  const disponibles = (docsVehicule ?? []).filter((d) => d.echeance_id === null);
   const etat = etatEcheance(e, releves ?? [], aujourdhui);
 
   return (
@@ -125,6 +135,36 @@ export default async function PageEcheance({ params }: { params: Promise<{ id: s
         {!ouverte && e.suivante_id && (
           <Link href={`/echeances/${e.suivante_id}`} className="lien inline-block pt-2 text-sm">Voir l&apos;échéance suivante</Link>
         )}
+      </section>
+
+      <section className="carte space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Justificatif</h2>
+          <Link href={`/documents/nouveau?echeance=${e.id}`} className="bouton-secondaire">
+            Joindre un document
+          </Link>
+        </div>
+        {documentAjoute && (
+          <p role="status" className="rounded-2xl bg-statut-okFond p-3 text-sm font-semibold text-statut-ok">
+            Document joint.
+          </p>
+        )}
+        {joints.length > 0 ? (
+          <>
+            <ListeDocuments documents={joints} />
+            {joints.map((d) => (
+              <details key={d.id} className="text-sm">
+                <summary className="cursor-pointer text-gris">Détacher « {d.titre} »</summary>
+                <div className="mt-2 max-w-sm">
+                  <BoutonAction action={detacherDocument.bind(null, d.id, e.id)} libelle="Détacher" enCoursLibelle="…" />
+                </div>
+              </details>
+            ))}
+          </>
+        ) : (
+          <p className="text-gris">Attestation, quittance, reçu : joignez-le pour le retrouver avec cette échéance, même après le renouvellement.</p>
+        )}
+        {disponibles.length > 0 && <FormulaireRattacher action={rattacherDocument.bind(null, e.id)} documents={disponibles} />}
       </section>
 
       {ouverte && (

@@ -69,3 +69,16 @@ export function validerTitre(texte: string): string | null {
   const t = texte.trim().replace(/\s+/g, " ");
   return t.length >= 1 && t.length <= 120 ? t : null;
 }
+
+// Catégorie proposée quand on joint un document à une échéance.
+export function categoriePourEcheance(typeCode: string): CategorieDocument {
+  const correspondance: Record<string, CategorieDocument> = {
+    assurance: "assurance",
+    tvm: "recu_taxe",
+    taxe: "recu_taxe",
+    visite_technique: "visite_technique",
+    vidange: "facture_entretien",
+    entretien: "facture_entretien",
+  };
+  return correspondance[typeCode] ?? "autre";
+}

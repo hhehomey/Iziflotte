@@ -53,12 +53,13 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Catégories : carte grise, assurance, visite technique, reçus de taxes, factures d'entretien, autres.
 - PDF ou photos, 50 Mo maximum, stockage privé, envoi avec reprise après coupure (TUS), ouverture par lien temporaire.
 - Fait : page Documents (par catégorie, filtre par véhicule), ajout avec barre de progression et reprise automatique, photos lourdes réduites à 2000 px dans le téléphone, section Documents sur la fiche véhicule, suppression confirmée.
-- Reste à décider : joindre un document à une échéance (prévu dans CLAUDE.md, pas encore à l'écran).
+- Fait aussi (décision du 20 décembre 2026) : document joint à une échéance (« Justificatif » : nouvel envoi ou document déjà rangé), conservé après le renouvellement ; « justificatif joint » dans l'historique de la fiche véhicule. Migration 0011.
 
-## Tranche 8 — Tableau de bord et prévision de trésorerie
+## Tranche 8 — Tableau de bord et prévision de trésorerie (codée le 20 décembre 2026)
 - Échéances en retard et à venir, coût du mois, véhicules à surveiller.
 - Prévision à 30, 60 et 90 jours : somme des montants prévus non payés ; retards comptés à part ; « montant inconnu » signalé, jamais compté pour zéro.
 - **Tests** : bornes des périodes, retards, montants inconnus.
+- Fait : accueil avec retards, à venir, dépensé ce mois-ci, argent à prévoir (global et par véhicule), véhicules à surveiller (panne, retards, échéances proches) ; « Argent à prévoir » aussi sur la fiche véhicule.
 
 ## Tranche 9 — Export CSV des dépenses
 - Période choisie ; colonnes date, véhicule, immatriculation, catégorie, libellé, montant FCFA ; point-virgule, UTF-8 avec BOM.

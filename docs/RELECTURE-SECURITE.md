@@ -78,3 +78,9 @@
 - **Suppression** : la ligne puis le fichier.
 - **Tests** : 7 tests de base (stockage privé, dossiers, chemins piégés, véhicule d'un autre compte, isolation, droits par colonne, taille et type), 4 tests de calcul ; reprise après coupure vérifiée contre un serveur TUS local (connexion coupée au milieu d'un envoi de 14 Mo : reprise et fichier complet).
 - **Test d'isolation** : table `documents` ajoutée au script ; à relancer après la migration 0010.
+
+## Document joint à une échéance et tableau de bord (20 décembre 2026)
+- **`documents.echeance_id`** : clé étrangère composée (échéance, véhicule) vers `echeances (id, vehicule_id)` : un document ne peut être joint qu'à une échéance **du même véhicule**, donc du même propriétaire (le véhicule d'un document est figé et vérifié à l'ajout). Suppression de l'échéance : le document reste, détaché. Une échéance avec document ne peut pas changer de véhicule (message clair).
+- **`enregistrerDocument`** vérifie en plus, avec la RLS, que l'échéance demandée appartient à l'utilisateur et au véhicule choisi.
+- **Tableau de bord** : lectures seulement, sous RLS ; échéances des véhicules archivés exclues. Calculs d'argent en entiers (refus d'un montant non entier), testés : prévision par véhicule (bornes, retards à part, montants inconnus jamais comptés pour zéro, somme égale à la prévision globale), coût du mois.
+- **Tests** : 3 tests de base (même véhicule, autre compte, détachement à la suppression, changement de véhicule bloqué), 5 tests de calcul.
