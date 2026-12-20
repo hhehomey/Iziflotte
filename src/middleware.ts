@@ -15,14 +15,15 @@ function pageConfiguration(probleme: string) {
 const DOMAINES_VITRINE = ["iziflotte.com", "www.iziflotte.com"];
 const APP = "https://app.iziflotte.com";
 const FICHIERS_VITRINE = ["/robots.txt", "/sitemap.xml"];
+const PAGES_VITRINE = ["/mentions-legales", "/confidentialite"];
 
 export async function middleware(requete: NextRequest) {
   const hote = (requete.headers.get("host") ?? "").toLowerCase().replace(/:\d+$/, "");
   if (DOMAINES_VITRINE.includes(hote)) {
     const chemin = requete.nextUrl.pathname;
-    if (chemin === "/") {
+    if (chemin === "/" || PAGES_VITRINE.includes(chemin)) {
       const url = requete.nextUrl.clone();
-      url.pathname = "/vitrine";
+      url.pathname = chemin === "/" ? "/vitrine" : `/vitrine${chemin}`;
       return NextResponse.rewrite(url);
     }
     // /api/taches/ : la tâche planifiée de Vercel peut appeler le domaine principal du projet.

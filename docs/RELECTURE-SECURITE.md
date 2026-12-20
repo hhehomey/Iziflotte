@@ -99,3 +99,28 @@
 - **Envoi** : dans la tâche quotidienne protégée par `CRON_SECRET` ; chaque requête du client service filtre par propriétaire ; réservation avant l'envoi, libérée en cas d'échec ; clé d'idempotence Resend par compte et par mois ; envoi seulement à une adresse confirmée et aux comptes qui ont au moins un véhicule actif.
 - **Contenu** : textes échappés ; montants entiers (refus d'un montant non entier) ; montants inconnus signalés, jamais comptés pour zéro.
 - **Tests** : 3 tests de base, 7 tests de calcul et d'envoi (période du 1er au 3, années bissextiles, tri, retards, mois suivant exclu, échappement, non-doublon, échec d'envoi).
+
+## Tranche 11 — relecture complète avant le pilote (20 décembre 2026)
+
+### Relu et corrigé dans le code
+- **Auth** : `getUser()` côté serveur partout (jamais `getSession()` pour décider d'un accès) ; mot de passe de 8 caractères minimum ; lien de confirmation : redirection limitée aux pages du site (pas de `//autre-site`) ; middleware : toute page hors liste publique exige une connexion.
+- **Suppression du compte** (nouveau, Réglages > Mon compte) : mot de passe redemandé + « SUPPRIMER » ; fichiers effacés dans le seul dossier de l'utilisateur, puis `supprimer_mes_donnees()` (security definer, `search_path` vide, limité à `auth.uid()`, refusée sans connexion ; testée : efface tout chez A, rien chez B, y compris les dépenses figées), puis compte de connexion supprimé avec la clé service (serveur uniquement).
+- **En-têtes de sécurité** sur toutes les réponses : `frame-ancestors 'none'` + `X-Frame-Options: DENY` (pas d'affichage dans un cadre), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (caméra pour ce site seulement), HSTS 2 ans, `X-Powered-By` retiré.
+- **Envoi des dépenses hors ligne** (`/api/depenses-hors-ligne`) : refus de tout envoi venant d'une autre origine (contrôle `Origin`), en plus des cookies `SameSite=Lax`.
+- **Service worker** : ne met en cache que la page hors ligne et les fichiers statiques versionnés ; jamais une page de données ni un document. La file hors ligne et les véhicules mémorisés sont effacés à la déconnexion.
+- **Clés** : seules `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (publique) et `NEXT_PUBLIC_SITE_URL` arrivent dans le navigateur. `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, `CRON_SECRET` : serveur uniquement ; le client service est protégé par `server-only` et n'est utilisé que par la tâche quotidienne et la suppression de compte.
+- **Argent** : entiers FCFA partout, refus des montants non entiers dans les calculs, total des dépenses exact sans limite de lignes, prévision sans « zéro silencieux ».
+
+### Test d'isolation sur la vraie base (renforcé)
+`scripts/test-isolation.mjs` crée maintenant chez B un véhicule, un relevé, une échéance, une dépense, un document et une photo, puis vérifie que A ne peut ni les lire, ni les modifier, ni les supprimer, ni écrire sur le véhicule de B, ni renouveler son échéance, ni lister, déposer, ouvrir, télécharger ou supprimer ses fichiers, et qu'aucun fichier n'est accessible publiquement ; puis il efface ce jeu de données. Lancement : **GitHub > Actions > « Test d'isolation (vraie base) » > Run workflow** (aussi automatique chaque lundi et après chaque nouvelle migration).
+
+### À régler dans Supabase (par le gestionnaire du projet)
+- Authentication > Sign In / Providers > Email : **Confirm email** activé ; longueur minimale du mot de passe **8**.
+- Authentication > URL Configuration : Site URL `https://app.iziflotte.com`, Redirect URLs `https://app.iziflotte.com/**` uniquement.
+- Storage : buckets `photos` et `documents` **non publics** (vérifié par le test d'isolation).
+- Project Settings > API Keys : la clé *secret* n'est copiée que dans Vercel.
+
+### Reste à faire avant d'ouvrir à de vrais gérants
+- Compléter les mentions légales (siège, immatriculation, capital, directeur de la publication) dans `src/lib/editeur.ts`.
+- Déclaration du traitement auprès de l'APDP (Bénin) et conformité RGPD (éditeur établi en France) : à faire valider par un juriste.
+- Conditions d'utilisation du pilote (gratuité, responsabilité sur les rappels).

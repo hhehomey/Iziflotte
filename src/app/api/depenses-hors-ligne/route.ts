@@ -10,6 +10,11 @@ import { lireKilometrage } from "@/lib/vehicules";
 // Reçoit une dépense saisie sans réseau, au retour de la connexion. Idempotent grâce à cle_client :
 // une dépense déjà reçue répond « ok » sans être enregistrée une deuxième fois.
 export async function POST(requete: Request) {
+  // Protection contre l'envoi depuis un autre site (le navigateur indique toujours l'origine d'un envoi).
+  const origine = requete.headers.get("origin");
+  const hote = requete.headers.get("x-forwarded-host") ?? requete.headers.get("host");
+  if (!origine || !hote || new URL(origine).host !== hote) return NextResponse.json({ erreur: "Origine refusée." }, { status: 403 });
+
   const supabase = await creerClientServeur();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ erreur: "Reconnectez-vous pour envoyer vos dépenses." }, { status: 401 });

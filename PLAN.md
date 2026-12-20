@@ -70,6 +70,8 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - E-mail au gestionnaire : échéances du mois à venir, retards, coûts du mois par véhicule. Même règle de non-doublon.
 - Fait : envoyé avec la tâche quotidienne du 1er au 3 du mois (rattrapage si une exécution manque), une fois par mois ; dépenses du mois écoulé par véhicule, retards, total à payer dans le mois (montants inconnus signalés) ; activable ou non dans Réglages.
 
-## Tranche 11 — Avant le pilote
+## Tranche 11 — Avant le pilote (relecture faite le 20 décembre 2026 ; test d'isolation sur la vraie base à lancer)
 - Relecture sécurité complète (auth, fichiers, argent, alertes), test d'isolation, test sur téléphone d'entrée de gamme en connexion lente.
-- Page de présentation sur iziflotte.com (plus tard) ; recrutement des premiers gérants au Bénin.
+- Page de présentation sur iziflotte.com (faite le 20 décembre 2026) ; recrutement des premiers gérants au Bénin.
+- Fait : suppression du compte par le gestionnaire, en-têtes de sécurité, contrôle d'origine sur l'envoi hors ligne, test d'isolation renforcé (fichiers compris) lancé depuis GitHub Actions, tests automatiques à chaque envoi sur GitHub, mentions légales et politique de confidentialité sur la vitrine (lien à l'inscription).
+- Reste : compléter les mentions légales, déclaration APDP, conditions d'utilisation du pilote.

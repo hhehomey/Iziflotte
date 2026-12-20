@@ -18,6 +18,11 @@ export default async function PageConnexion({
           Adresse e-mail confirmée. Connectez-vous avec votre mot de passe.
         </p>
       )}
+      {lien === "compte_supprime" && (
+        <p role="status" className="rounded-2xl bg-statut-okFond p-3 text-sm font-semibold text-statut-ok">
+          Votre compte et toutes ses données ont été supprimés.
+        </p>
+      )}
       {lien === "invalide" && (
         <p role="alert" className="rounded-2xl bg-statut-bientotFond p-3 text-sm font-semibold text-statut-bientot">
           Ce lien n&apos;est plus valable. Connectez-vous ou refaites une demande.

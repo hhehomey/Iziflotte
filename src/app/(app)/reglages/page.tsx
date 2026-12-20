@@ -3,7 +3,8 @@ import { FormulaireReglages } from "@/components/formulaire-reglages";
 import { formaterDate } from "@/lib/dates";
 import { DELAIS_PAR_DEFAUT } from "@/lib/alertes";
 import { creerClientServeur } from "@/lib/supabase/server";
-import { enregistrerReglages } from "./actions";
+import { FormulaireSuppressionCompte } from "@/components/formulaire-suppression-compte";
+import { enregistrerReglages, supprimerMonCompte } from "./actions";
 
 export const metadata = { title: "Réglages" };
 
@@ -66,6 +67,19 @@ export default async function PageReglages() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="carte space-y-3">
+        <h2 className="text-xl font-bold">Mon compte</h2>
+        <p className="text-gris">
+          Vos données vous appartiennent. Elles ne sont ni vendues ni partagées. <a href="https://www.iziflotte.com/confidentialite" className="lien">Politique de confidentialité</a>
+        </p>
+        <details className="rounded-2xl border border-bordure p-4">
+          <summary className="cursor-pointer font-semibold text-statut-retard">Supprimer mon compte</summary>
+          <div className="mt-3">
+            <FormulaireSuppressionCompte action={supprimerMonCompte} />
+          </div>
+        </details>
       </section>
     </div>
   );

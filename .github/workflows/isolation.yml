@@ -1,0 +1,32 @@
+name: Test d'isolation (vraie base)
+# Lancement à la main : Actions > « Test d'isolation (vraie base) » > Run workflow.
+# Aussi chaque lundi, et après chaque nouvelle migration envoyée sur main.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 * * 1"
+  push:
+    branches: [main]
+    paths: ["supabase/migrations/**", "scripts/test-isolation.mjs"]
+permissions:
+  contents: read
+concurrency: isolation
+jobs:
+  isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/test-isolation.mjs
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          TEST_A_EMAIL: ${{ secrets.TEST_A_EMAIL }}
+          TEST_A_MDP: ${{ secrets.TEST_A_MDP }}
+          TEST_B_EMAIL: ${{ secrets.TEST_B_EMAIL }}
+          TEST_B_MDP: ${{ secrets.TEST_B_MDP }}

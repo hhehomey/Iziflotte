@@ -293,6 +293,10 @@ export default function Vitrine() {
           <div className="flex flex-col gap-2 text-sm text-white/80 sm:items-end">
             <a href={`mailto:${CONTACT}`} className="hover:text-white">{CONTACT}</a>
             <a href={`${APP}/connexion`} className="hover:text-white">Se connecter</a>
+            <div className="flex gap-4">
+              <Link href="/mentions-legales" className="hover:text-white">Mentions légales</Link>
+              <Link href="/confidentialite" className="hover:text-white">Confidentialité</Link>
+            </div>
             <p>© 2026 IziFlotte</p>
           </div>
         </div>

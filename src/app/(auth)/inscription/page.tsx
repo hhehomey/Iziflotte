@@ -21,6 +21,13 @@ export default function PageInscription() {
           { nom: "confirmation", libelle: "Confirmez le mot de passe", type: "password", autoComplete: "new-password" },
         ]}
       />
+      <p className="text-sm text-gris">
+        En créant un compte, vous acceptez notre{" "}
+        <a href="https://www.iziflotte.com/confidentialite" className="lien" target="_blank" rel="noopener">
+          politique de confidentialité
+        </a>
+        . Vos données ne sont ni vendues ni utilisées pour de la publicité.
+      </p>
       <p className="text-sm">
         Déjà un compte ?{" "}
         <Link href="/connexion" className="lien">
