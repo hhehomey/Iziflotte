@@ -42,11 +42,12 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - Estimation du kilométrage entre deux relevés (usage moyen), toujours signalée comme estimation.
 - **Tests** : déclenchement par date, par kilomètres, estimation.
 
-## Tranche 6 — Alertes par e-mail
+## Tranche 6 — Alertes par e-mail (codée le 20 décembre 2026, à mettre en service : migration 0009, Resend, variables Vercel)
 - Tâche planifiée quotidienne (Supabase cron ou Vercel cron), côté serveur.
 - Délais par défaut : 30, 15 et 7 jours, le jour même, puis en retard ; modifiables par le gestionnaire.
 - Une alerte par délai et par échéance, jamais deux ; historique des envois.
 - **Tests** : calcul des dates d'envoi, non-doublon, isolation (un e-mail ne contient jamais les données d'un autre compte).
+- Fait : un seul e-mail récapitulatif par gestionnaire et par jour (7 h, heure du Bénin, Vercel Cron), page Réglages (délais au choix, arrêt des e-mails, dernières alertes envoyées), alerte vidange à moins de 500 km puis au dépassement.
 
 ## Tranche 7 — Coffre de documents
 - Catégories : carte grise, assurance, visite technique, reçus de taxes, factures d'entretien, autres.

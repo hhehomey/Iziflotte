@@ -25,7 +25,8 @@ export async function middleware(requete: NextRequest) {
       url.pathname = "/vitrine";
       return NextResponse.rewrite(url);
     }
-    if (FICHIERS_VITRINE.includes(chemin) || chemin.startsWith("/_next/") || /\.(?:png|svg|jpg|jpeg|webp|ico|woff2|webmanifest)$/.test(chemin)) {
+    // /api/taches/ : la tâche planifiée de Vercel peut appeler le domaine principal du projet.
+    if (FICHIERS_VITRINE.includes(chemin) || chemin.startsWith("/_next/") || chemin.startsWith("/api/taches/") || /\.(?:png|svg|jpg|jpeg|webp|ico|woff2|webmanifest)$/.test(chemin)) {
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL(`${chemin}${requete.nextUrl.search}`, APP), 308);

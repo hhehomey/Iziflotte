@@ -57,3 +57,14 @@
 - **`echeances`** : `km_limite`, `intervalle_km` modifiables par le gestionnaire (droits par colonne) ; `km_paiement` écrit seulement par `renouveler_echeance()`.
 - **`renouveler_echeance()`** (nouvelle version, paramètre `p_kilometrage` facultatif) : mêmes garanties que la précédente (propriétaire vérifié, verrou, pas de double clôture) ; refuse un kilométrage hors bornes ; le relevé et la dépense créés reçoivent le kilométrage et appartiennent à `auth.uid()`. L'ancienne signature est supprimée.
 - **Calcul** : l'estimation du compteur n'est faite qu'avec au moins deux relevés couvrant une semaine dans les 6 derniers mois ; elle est toujours affichée comme estimation (« environ »). Testé (13 tests).
+
+## Tranche 6 — alertes par e-mail (20 décembre 2026)
+- **`alertes_envoyees`** : RLS activée ; le gestionnaire lit seulement son historique ; aucune écriture depuis l'application (insert, update, delete retirés à `anon` et `authenticated`). Contrainte unique (échéance, palier, canal) : jamais deux fois la même alerte.
+- **`comptes.alertes_email`** : modifiable par le gestionnaire (droit par colonne, comme `delais_alerte`) ; `formule` reste interdite.
+- **Tâche `/api/taches/alertes`** : refuse tout appel sans `Authorization: Bearer <CRON_SECRET>` (comparaison à temps constant ; refus si le secret est absent ou trop court). Elle utilise la clé service (contourne la RLS) via `src/lib/supabase/service.ts`, protégé par `server-only` : **chaque requête filtre explicitement par propriétaire** ; un e-mail ne contient que les échéances de son destinataire (testé). E-mail envoyé seulement à une adresse confirmée.
+- **Doublons** : réservation en base avant l'envoi (upsert qui ignore les lignes existantes : deux exécutions simultanées n'envoient qu'un e-mail), libérée si Resend échoue ; clé d'idempotence Resend par compte et par jour.
+- **Contenu de l'e-mail** : textes saisis échappés (pas d'injection HTML) ; lien pour changer les délais ou arrêter les e-mails.
+- **Journaux** : seulement des nombres (comptes, e-mails, alertes, échecs), aucune donnée personnelle.
+- **Secrets** : `RESEND_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` en variables d'environnement Vercel uniquement, jamais préfixées `NEXT_PUBLIC_`.
+- **Tests** : 4 tests de base (non-doublon, lecture seule, isolation, réglages), 9 sur le calcul des alertes, 5 sur la tâche (un e-mail par compte, relance sans doublon, exécutions simultanées, échec d'envoi, vidange estimée).
+- **Test d'isolation** (`scripts/test-isolation.mjs`) : à relancer après la migration 0009.

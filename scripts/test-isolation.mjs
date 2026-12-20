@@ -16,6 +16,7 @@ const TABLES = {
   releves_km: { proprietaire: "proprietaire", modification: { kilometrage: 1 } },
   echeances: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
   depenses: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
+  alertes_envoyees: { proprietaire: "proprietaire", modification: { palier: "j1" } },
 };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -38,6 +38,17 @@ where id = (select id from auth.users where email = 'adresse@du-gerant.com');
 
 ## 6. Page vitrine sur iziflotte.com
 La même application sert la vitrine : le domaine racine `iziflotte.com` (et `www`) affiche `/vitrine` ; toute autre adresse sur ce domaine renvoie vers `app.iziflotte.com`.
-1. Vercel > Settings > Domains : ajouter `iziflotte.com` et `www.iziflotte.com` (Vercel propose de rediriger l'un vers l'autre : garder `iziflotte.com`).
+1. Vercel > Settings > Domains : ajouter `iziflotte.com` et `www.iziflotte.com` (fait : `iziflotte.com` redirige vers `www.iziflotte.com`, l'adresse officielle).
 2. Hostinger > DNS : remplacer l'enregistrement **A `@`** (`2.57.91.91`) par la valeur donnée par Vercel, et ajouter le **CNAME `www`** indiqué par Vercel.
 3. Adresse `contact@iziflotte.com` : à créer (boîte e-mail ou redirection vers votre adresse personnelle) avant de publier la vitrine.
+
+## 7. Alertes par e-mail (Resend)
+1. **Supabase > SQL Editor** : exécuter `supabase/migrations/0009_alertes.sql`.
+2. **Resend** (compte existant possible) : Domains > Add Domain > `iziflotte.com`, région Irlande. Ajouter chez Hostinger les lignes DNS affichées (elles visent le sous-domaine `send` et `resend._domainkey` : aucun conflit avec la boîte `contact@`). Attendre « Verified ».
+3. **Resend > API Keys** : créer une clé « IziFlotte », droit *Sending access*, domaine `iziflotte.com`.
+4. **Vercel > Settings > Environment Variables** (Production), sans jamais les partager :
+   - `RESEND_API_KEY` : la clé Resend ;
+   - `SUPABASE_SERVICE_ROLE_KEY` : Supabase > Project Settings > API Keys > clé *secret* (ou `service_role`) ;
+   - `CRON_SECRET` : une longue phrase inventée (au moins 16 caractères, par exemple 40 lettres et chiffres au hasard).
+   Puis redéployer.
+5. La tâche tourne chaque jour à **7 h (heure du Bénin)**, déclarée dans `vercel.json`. Vercel > Settings > Cron Jobs permet de la lancer à la main (« Run ») pour tester.
