@@ -58,3 +58,7 @@ La même application sert la vitrine : le domaine racine `iziflotte.com` (et `ww
 2. **Supabase > Storage > Settings** : vérifier que la limite globale de taille de fichier est d'au moins **50 MB** (c'est le maximum de l'offre gratuite).
 3. Rien à régler dans Vercel : les fichiers partent directement du téléphone vers Supabase, avec reprise après coupure.
 4. Puis exécuter `supabase/migrations/0011_document_echeance.sql` (document joint à une échéance).
+
+## 9. Rapport mensuel
+1. **Supabase > SQL Editor** : exécuter `supabase/migrations/0012_rapport_mensuel.sql`.
+2. Rien d'autre : le rapport part avec la tâche quotidienne des alertes, du 1er au 3 du mois (une seule fois par mois), avec la même clé Resend.

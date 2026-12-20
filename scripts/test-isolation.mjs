@@ -18,6 +18,7 @@ const TABLES = {
   depenses: { proprietaire: "proprietaire", modification: { libelle: "test isolation" } },
   alertes_envoyees: { proprietaire: "proprietaire", modification: { palier: "j1" } },
   documents: { proprietaire: "proprietaire", modification: { titre: "test isolation" } },
+  rapports_envoyes: { proprietaire: "proprietaire", modification: { mois: "2020-01-01" } },
 };
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

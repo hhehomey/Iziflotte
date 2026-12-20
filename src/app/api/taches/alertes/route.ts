@@ -4,6 +4,7 @@ import { ajouterJours, aujourdhuiBenin } from "@/lib/dates";
 import { envoyerEmail } from "@/lib/resend";
 import { creerClientService } from "@/lib/supabase/service";
 import { executerAlertes, type Acces, type EcheanceOuverte, type Reservation } from "@/lib/tache-alertes";
+import { executerRapports, type AccesRapport } from "@/lib/rapport-mensuel";
 
 // Tâche quotidienne (Vercel Cron, voir vercel.json). Vercel envoie « Authorization: Bearer <CRON_SECRET> ».
 export const dynamic = "force-dynamic";
@@ -69,7 +70,40 @@ export async function GET(requete: Request) {
   };
 
   const bilan = await executerAlertes(acces, aujourdhui, URL_APP);
+
+  // Rapport mensuel (début de mois seulement). Mêmes règles : filtre par propriétaire, réservation avant l'envoi.
+  const accesRapport: AccesRapport = {
+    async comptesAvecRapport() {
+      const { data, error } = await db.from("comptes").select("id").eq("rapport_mensuel", true).range(0, 4999);
+      if (error) throw error;
+      return data;
+    },
+    async donnees(id, debut, fin) {
+      const [vehicules, depenses, echeances] = await Promise.all([
+        db.from("vehicules").select("id, nom, immatriculation").eq("proprietaire", id).is("archive_le", null).order("nom"),
+        db.from("depenses").select("vehicule_id, montant").eq("proprietaire", id).gte("date_depense", debut).lte("date_depense", fin).range(0, 49999),
+        db.from("echeances").select("id, vehicule_id, libelle, date_limite, montant_prevu").eq("proprietaire", id).eq("statut", "ouverte"),
+      ]);
+      if (vehicules.error || depenses.error || echeances.error) throw vehicules.error ?? depenses.error ?? echeances.error;
+      return { vehicules: vehicules.data, depenses: depenses.data, echeances: echeances.data };
+    },
+    emailDe: acces.emailDe,
+    async reserver(id, mois) {
+      const { data, error } = await db
+        .from("rapports_envoyes")
+        .upsert({ proprietaire: id, mois }, { onConflict: "proprietaire,mois", ignoreDuplicates: true })
+        .select("id");
+      if (error) throw error;
+      return data.length > 0;
+    },
+    async liberer(id, mois) {
+      await db.from("rapports_envoyes").delete().eq("proprietaire", id).eq("mois", mois);
+    },
+    envoyer: envoyerEmail,
+  };
+  const rapports = await executerRapports(accesRapport, aujourdhui, URL_APP);
+
   // Le bilan ne contient que des nombres : aucune donnée de gestionnaire dans les journaux.
-  console.log("alertes", aujourdhui, bilan);
-  return NextResponse.json({ jour: aujourdhui, ...bilan });
+  console.log("alertes", aujourdhui, bilan, "rapports", rapports);
+  return NextResponse.json({ jour: aujourdhui, ...bilan, rapports });
 }

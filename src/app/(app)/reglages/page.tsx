@@ -17,7 +17,7 @@ export default async function PageReglages() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const { data: compte } = await supabase.from("comptes").select("alertes_email, delais_alerte").eq("id", user!.id).maybeSingle<{ alertes_email: boolean; delais_alerte: number[] }>();
+  const { data: compte } = await supabase.from("comptes").select("alertes_email, delais_alerte, rapport_mensuel").eq("id", user!.id).maybeSingle<{ alertes_email: boolean; delais_alerte: number[]; rapport_mensuel: boolean }>();
   // Historique : on n'affiche que le palier réellement annoncé (les délais « passés » marqués en même temps sont masqués).
   const { data: historique } = await supabase
     .from("alertes_envoyees")
@@ -33,12 +33,12 @@ export default async function PageReglages() {
 
       <section className="carte space-y-4">
         <div>
-          <h2 className="text-xl font-bold">Alertes</h2>
+          <h2 className="text-xl font-bold">Alertes et rapport</h2>
           <p className="text-gris">
             Chaque matin, IziFlotte vous envoie un seul e-mail à <strong className="text-encre">{user!.email}</strong> s’il y a une échéance à préparer. Jamais deux fois la même alerte.
           </p>
         </div>
-        <FormulaireReglages action={enregistrerReglages} alertesEmail={compte?.alertes_email ?? true} delais={compte?.delais_alerte ?? DELAIS_PAR_DEFAUT} />
+        <FormulaireReglages action={enregistrerReglages} alertesEmail={compte?.alertes_email ?? true} delais={compte?.delais_alerte ?? DELAIS_PAR_DEFAUT} rapportMensuel={compte?.rapport_mensuel ?? true} />
       </section>
 
       <section className="carte space-y-3">

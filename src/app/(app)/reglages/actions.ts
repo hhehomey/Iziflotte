@@ -8,6 +8,7 @@ export type EtatReglages = { erreur?: string; message?: string };
 
 export async function enregistrerReglages(_: EtatReglages, donnees: FormData): Promise<EtatReglages> {
   const alertesEmail = donnees.get("alertes_email") === "oui";
+  const rapportMensuel = donnees.get("rapport_mensuel") === "oui";
   const delais = lireDelais(donnees.getAll("delais").map(String));
   if (alertesEmail && !delais) return { erreur: "Choisissez au moins un moment pour être prévenu." };
 
@@ -19,7 +20,7 @@ export async function enregistrerReglages(_: EtatReglages, donnees: FormData): P
 
   const { error } = await supabase
     .from("comptes")
-    .update({ alertes_email: alertesEmail, ...(delais ? { delais_alerte: delais } : {}) })
+    .update({ alertes_email: alertesEmail, rapport_mensuel: rapportMensuel, ...(delais ? { delais_alerte: delais } : {}) })
     .eq("id", user.id);
   if (error) return { erreur: "L'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez." };
   revalidatePath("/reglages");

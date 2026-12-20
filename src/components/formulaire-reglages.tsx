@@ -8,10 +8,12 @@ export function FormulaireReglages({
   action,
   alertesEmail,
   delais,
+  rapportMensuel,
 }: {
   action: (etat: EtatReglages, donnees: FormData) => Promise<EtatReglages>;
   alertesEmail: boolean;
   delais: number[];
+  rapportMensuel: boolean;
 }) {
   const [etat, envoyer, enCours] = useActionState(action, {});
   const [actives, setActives] = useState(alertesEmail);
@@ -42,6 +44,20 @@ export function FormulaireReglages({
           ))}
         </div>
         <p className="text-sm text-gris">En cas de retard, vous recevez aussi un e-mail le lendemain de la date limite. Pour la vidange, un e-mail part aussi à moins de 500 km de la limite.</p>
+      </fieldset>
+
+      <fieldset className="space-y-2">
+        <legend className="etiquette">Rapport mensuel</legend>
+        <p className="text-sm text-gris">Le 1er de chaque mois : ce qu’a coûté chaque véhicule le mois passé, les retards et ce qu’il faudra payer dans le mois.</p>
+        {[
+          { v: "oui", t: "Oui, envoyez-moi le rapport" },
+          { v: "non", t: "Non merci" },
+        ].map((o) => (
+          <label key={o.v} className="flex min-h-[48px] items-center gap-3 rounded-2xl border border-bordure bg-white px-4">
+            <input type="radio" name="rapport_mensuel" value={o.v} defaultChecked={(o.v === "oui") === rapportMensuel} className="h-5 w-5 accent-orange-700" />
+            <span className="font-semibold">{o.t}</span>
+          </label>
+        ))}
       </fieldset>
 
       {etat.erreur && (

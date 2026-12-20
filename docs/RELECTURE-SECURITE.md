@@ -92,3 +92,10 @@
 - **Liste des dépenses** : le total ne dépend plus de la limite d'affichage (avant : 500 lignes maximum, total faux au-delà) ; 200 lignes affichées, total et export complets.
 - `cache-control: private, no-store` sur le fichier.
 - **Tests** : 8 tests (BOM, séparateur, format des dates et montants, guillemets, retours à la ligne, injection, export vide, période « l'an dernier »).
+
+## Tranche 10 — rapport mensuel (20 décembre 2026)
+- **`rapports_envoyes`** : RLS, lecture de son seul historique, aucune écriture depuis l'application ; contrainte unique (propriétaire, mois) et mois toujours au 1er du mois.
+- **`comptes.rapport_mensuel`** : modifiable par le gestionnaire (droit par colonne).
+- **Envoi** : dans la tâche quotidienne protégée par `CRON_SECRET` ; chaque requête du client service filtre par propriétaire ; réservation avant l'envoi, libérée en cas d'échec ; clé d'idempotence Resend par compte et par mois ; envoi seulement à une adresse confirmée et aux comptes qui ont au moins un véhicule actif.
+- **Contenu** : textes échappés ; montants entiers (refus d'un montant non entier) ; montants inconnus signalés, jamais comptés pour zéro.
+- **Tests** : 3 tests de base, 7 tests de calcul et d'envoi (période du 1er au 3, années bissextiles, tri, retards, mois suivant exclu, échappement, non-doublon, échec d'envoi).

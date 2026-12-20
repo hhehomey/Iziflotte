@@ -66,8 +66,9 @@ Référence produit : `CLAUDE.md`. Toute décision non couverte : poser la quest
 - **Tests** : contenu et encodage, isolation.
 - Fait : bouton « Télécharger pour Excel (CSV) » sur la page Dépenses (période et véhicule choisis), dates au format JJ/MM/AAAA, protection contre les formules, nouvelle période « L'an dernier » ; total de la liste désormais exact au-delà de 500 dépenses.
 
-## Tranche 10 — Rapport mensuel
+## Tranche 10 — Rapport mensuel (codée le 20 décembre 2026, à mettre en service : migration 0012)
 - E-mail au gestionnaire : échéances du mois à venir, retards, coûts du mois par véhicule. Même règle de non-doublon.
+- Fait : envoyé avec la tâche quotidienne du 1er au 3 du mois (rattrapage si une exécution manque), une fois par mois ; dépenses du mois écoulé par véhicule, retards, total à payer dans le mois (montants inconnus signalés) ; activable ou non dans Réglages.
 
 ## Tranche 11 — Avant le pilote
 - Relecture sécurité complète (auth, fichiers, argent, alertes), test d'isolation, test sur téléphone d'entrée de gamme en connexion lente.
